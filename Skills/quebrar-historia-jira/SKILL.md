@@ -20,9 +20,12 @@ tarefas criadas (número + título). Pode vir em texto ou print.
 
 - **Não abra com uma lista de perguntas.** Trabalhe com o que veio. Dúvida que bloqueia vai no fim da
   resposta, no máximo 3, e o resto vira premissa escrita ("considerei que...").
-- **Olhe o código do repositório** da sessão antes de propor: o que já existe (endpoint, tela, tabela,
-  janela de assinatura) muda a tarefa de "criar" para "ajustar". Se houver `docs/` com a especificação,
-  leia a parte da história.
+- **Trabalhe só com a história.** Leia a descrição, os anexos (protótipos) e os prints que o Lucas mandar.
+  **Não vá olhar o código do repositório por conta própria**: só se ele pedir. *Por quê:* em 30/11/2026 o
+  Claude foi ao repositório sem ser pedido e o Lucas corrigiu ("eu mando as histórias e você me ajuda a
+  criar as tasks"). Se uma tarefa pode já existir no código, pergunte em vez de procurar.
+- **Peça o contexto visual quando a história for confusa.** Um print da tela inteira (onde a seção fica,
+  como se chega nela) ou o arquivo de exemplo (PDF gerado) resolve mais dúvida do que três perguntas.
 - Se o projeto tem nota em `Projetos/` no vault MegaBrain (o vault fica em `~/.claude/megabrain`; se o atalho
   não existir, ache como em `registrar-no-cerebro`), leia: ela diz as camadas e o fluxo do contrato.
 
@@ -177,12 +180,26 @@ Moldes que costumam dar PRs pequenas. Adapte ao que a história pede.
 - Cada ação da tela (botão, janela, formulário) numa tarefa.
 - Regras de exibição (quem vê o botão, em que situação) junto da ação ou separadas, se forem muitas.
 - Mostrar o resultado depois da ação (bloco novo, linha no histórico) sem recarregar a página.
+- Molde usado no MDC: **"Criar X com dados fixos"** (layout, mensagens de vazio, validação do formulário)
+  e depois **"Integrar X com a API"** (quem vê o quê, carregando, erro, botão desabilitado enquanto envia).
+- Busca, filtro, ordenação e paginação de listas pequenas ficam **no front**, sobre a lista que a API
+  devolve. Se houver exportação, o front manda os mesmos filtros e o backend filtra de novo para o arquivo.
+
+**Padrões que se repetem**
+- **Sistema externo sem definição** (no MDC, o GC e o e-mail): gateway com uma **simulação**; os testes
+  nunca chamam o sistema real. O envio real vira "complemento futuro" em "Outras informações".
+  Ver a decisão [[2026-11-30 Simular o que o GC ainda não definiu]].
+- **Exportação (PDF e Excel):** uma tarefa de Backend que **monta os dados do relatório** (filtros, perfil,
+  totais, "Nada para exportar"), uma que gera o PDF e outra que gera o Excel, ambas em cima da primeira.
+- **Situação "pendente" que não muda o fluxo** (ex.: pedido de devolução aberto): colunas na própria
+  tabela (preenchidas = aberto) em vez de uma situação nova, que bagunça filtros e contagens; o passado
+  fica no histórico.
 
 ## Estimar o tamanho
 
 Para cada tarefa, liste mentalmente os arquivos que ela cria ou altera, seguindo a estrutura do repositório
-(as camadas estão na nota do projeto em `Projetos/`). Para calibrar, procure uma funcionalidade
-parecida já feita e veja quantos arquivos ela mexeu:
+(as camadas estão na nota do projeto em `Projetos/`). Se o Lucas pedir para calibrar pelo código, procure
+uma funcionalidade parecida já feita e veja quantos arquivos ela mexeu:
 
 ```bash
 git log --oneline --grep "<palavra da funcionalidade>"
@@ -197,3 +214,43 @@ Até ~15 arquivos está bom; acima de ~20, quebre. Arquivo gerado (migration, cl
 Se houver um conector do Jira/Atlassian disponível, ofereça criar ou atualizar as tarefas por ele, mas
 **só depois da parada 2 e com o OK dele**, mostrando antes a lista exata do que será criado. Sem conector,
 entregue o texto para colar.
+
+### Criar pelo conector (o que funcionou no MDC, 30/11/2026)
+
+O Lucas manda só a chave ("MDC-82"). O fluxo:
+
+1. **Ler a história**: `getJiraIssue` com os campos `summary`, `description`, `attachment`, `issuelinks`,
+   `subtasks` e `responseContentFormat: markdown`.
+2. **Ver os protótipos**: `executeRead` com `downloadJiraIssueAttachment` e `{attachmentId}` (**sem**
+   `responseFields`, senão volta vazio). Ele devolve um comando `curl` com link que expira logo: rode na
+   hora, salvando numa pasta própria do scratchpad, e abra a imagem com o Read.
+3. **Propor** (parada 1, tabela com # · tarefa · depende de) e tirar as dúvidas. Explique em português
+   simples: "premissa" confundiu; prefira "vou considerar que...".
+4. **Criar só com o "pode criar"**: `createJiraIssue` com `issueType: "Subtarefa"`, `parent: <história>` e a
+   descrição em markdown. Crie **em lotes, na ordem das dependências**, para já usar as chaves reais
+   (MDC-412) no "Depende de" das seguintes. Referência para tarefa ainda não criada: "(tarefa própria)".
+5. **Links de bloqueio**: `executeWrite` com `createJiraIssueLink` e
+   `{linkType: "Blocks", inwardIssue: <a que bloqueia>, outwardIssue: <a bloqueada>}`. A tarefa de Testes
+   fica bloqueada pelas **últimas** da cadeia (as folhas), não por todas. Histórias ligadas entre si:
+   `linkType: "Relates"`.
+6. **Conferir** com `getJiraIssue` (campo `subtasks`). A busca por JQL demora a mostrar o que acabou de
+   ser criado: não confie na contagem dela logo depois.
+7. **Fechar** com uma tabela por frente (chaves criadas) e o que ficou para o Lucas.
+
+**Formato da descrição pelo conector** (manda direto, sem bloco de código):
+
+```markdown
+### Resumo
+### Contexto
+### Critérios de aceite
+### Fora do escopo
+### Depende de
+### Outras informações   ← só se houver (decisão, pendência, "conferir com o time")
+### Protótipo            ← só a legenda em itálico; o Lucas cola o print
+```
+
+**O que não funciona no conector**
+- **Imagem:** subir print (`uploadAttachmentToJiraIssue` + imagem na descrição) aparece como
+  "Visualização indisponível" para quem abre a tarefa. Não suba: deixe a legenda e o Lucas cola o print.
+- **Apagar anexo:** não existe operação para isso; anexo errado o Lucas apaga na tela.
+- O responsável padrão das subtarefas criadas não é o Lucas; não mude sem ele pedir.

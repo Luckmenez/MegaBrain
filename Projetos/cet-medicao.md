@@ -88,6 +88,30 @@ Commit `c442f10`.
 - [[2026-11-04 Regras do envio na entidade antes da transação]]
 - [[2026-11-12 Adiar o Início do gestor até a história]]
 - [[2026-11-17 Correção como rascunho ligado à medição]]
+- [[2026-11-30 Simular o que o GC ainda não definiu]]
+
+## Histórias quebradas no Jira
+Projeto MDC ("Medição de Contratos") no Jira da Rautaki. Quebradas com a skill `quebrar-historia-jira` e
+criadas pelo conector do Jira em 30/11/2026.
+
+| História | Subtarefas | O que ficou decidido |
+|---|---|---|
+| MDC-47 Painel do Gestor | MDC-322 a 347 | Indicadores separados da lista (327/346, 341/347); contratos terminando mais perto ficam no topo; tudo vem do GC |
+| MDC-51 Contratos (busca e consulta) | MDC-348 a 368 | MDC-348 é a busca de referência no GC; o Painel reaproveita (MDC-323); "Corrigida" conta como esperando o Gestor |
+| MDC-53 Cards, lista e tabela | MDC-369 a 380 | Ordenar, filtrar e paginar no front; filtro "Contrato" por UO; escolha da visão guardada no navegador |
+| MDC-58 Documentos e modelos | MDC-381 a 394 | Download pelo gateway do GC com simulação, sempre pela nossa API |
+| MDC-57 Titulares e suplentes | MDC-395 a 406 | Histórico vem do GC; destacar o próprio nome pelo ID do usuário; card só no Início do Fiscal e no Painel do Gestor |
+| MDC-86 Ajuda e modelos | MDC-407 a 411 | Descrição dos modelos depende da MDC-58 |
+| MDC-71 Pedir devolução | MDC-412 a 433 | Pedido aberto = colunas na medição, não situação nova; resposta do Gestor (recusar ou devolver com itens) fica aqui, não na MDC-74; e-mail à GFI simulado |
+| MDC-82 Exportar medições do contrato | MDC-434 a 442 | Sem Banco de dados; um serviço monta os dados e serve ao PDF e ao Excel; perfil Consulta vê tudo sem situação; o topo do arquivo conta só as medições exportadas |
+
+**Em aberto**
+- [ ] MDC-73 e MDC-90 têm o mesmo título: possível duplicada.
+- [ ] Anexos quebrados ("Visualização indisponível") nas subtarefas da MDC-47: apagar na tela do Jira.
+- [ ] Colar os prints do protótipo nas subtarefas com seção "Protótipo" só com a legenda (ex.: MDC-436, 437).
+- [ ] Perguntar ao PO qual é a tela inicial do Gestor autorizado (anotado na MDC-405).
+- [ ] Confirmar em que situações o Gestor vê "Devolver ao fiscal" (MDC-417).
+- [ ] Histórias ainda sem subtarefas: MDC-73, 74, 83, 85, 89, 90, 91, 92, 96 a 106.
 
 ## Próximos passos
 - [ ] **Dual write na renovação do token.** O `RenovarTokenUseCase` revoga o token antigo e grava o novo em
