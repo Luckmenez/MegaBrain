@@ -271,7 +271,12 @@ entregue o texto para colar.
 
 ### Criar pelo conector (o que funcionou no MDC, 30/11/2026)
 
-O Lucas manda só a chave ("MDC-82"). O fluxo:
+O Lucas manda só a chave ("MDC-82"). MDC e TERMAL ficam no site `rautaki.atlassian.net`, que só o plugin
+`atlassian` (ferramentas `mcp__plugin_atlassian_atlassian__*`) enxerga; o conector "Atlassian MCP" da conta
+abre outro site (`rautakitecnologia`, só o projeto SCRUM). Se o plugin pedir login, o Lucas faz pelo `/mcp`.
+No TERMAL (01/12/2026): o campo **Complexidade** aceita `"Complexidade": "C1"` em `additional_fields` também
+nas subtarefas; não há campo "Código TR", então o código vai em "Outras informações" e no prefixo do título.
+O fluxo:
 
 1. **Ler a história**: `getJiraIssue` com os campos `summary`, `description`, `attachment`, `issuelinks`,
    `subtasks` e `responseContentFormat: markdown`.
