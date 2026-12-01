@@ -17,8 +17,9 @@ para o git: gere de novo com o `gravar.mjs` ou o `carrossel.mjs`.
 ## Registro
 
 Antes de propor um post novo, o Claude lê esta tabela para **não repetir** metáfora e para não usar
-o mesmo **estilo** do post anterior, seja animação ou carrossel (estilos na skill: caderno, lousa,
-blueprint, pôster retrô, isométrico, post-its).
+o mesmo **estilo** do último post do mesmo formato. Cada formato tem os seus estilos:
+- animação (desenhado à mão): caderno, lousa, blueprint, pôster retrô, isométrico, post-its;
+- carrossel (moderno): mono minimalista, dark tech, editorial suíço, brutalista, bento.
 
 | Data | Tema | Formato | Metáfora | Estilo | Layout | Destaque | Status |
 |---|---|---|---|---|---|---|---|
