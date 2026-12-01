@@ -22,6 +22,8 @@ node_modules/
 LinkedIn/**/*.mp4
 LinkedIn/**/*.gif
 LinkedIn/**/*.png
+# Carrossel: a fonte é o carrossel.html; o PDF e as fotos saem do carrossel.mjs.
+LinkedIn/**/*.pdf
 LinkedIn/**/*-quadros/
 
 # --- Segurança: nunca subir segredo, mesmo por engano

@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+  Modelo de carrossel para o LinkedIn (PDF, slides de 1080x1350).
+  Copie para LinkedIn/posts/AAAA-MM-DD tema/carrossel.html e troque o conteúdo.
+  Regras e roteiro: Skills/criar-post-linkedin/carrossel.md
+
+  Contrato com o carrossel.mjs:
+  - cada slide é um <svg class="slide" viewBox="0 0 1080 1350">, na ordem em que aparecem;
+  - filtros, marcadores e desenhos reutilizáveis ficam no <svg> escondido logo abaixo e valem
+    para todos os slides (url(#rough), <use href="#rodape">);
+  - <text class="num"> recebe "2/8" sozinho (script no fim).
+  O estilo deste modelo é o "caderno". Para outro estilo, troque fundo, cores e fontes, mas mantenha
+  o rodapé (Lucas Menezes + tags + número) e o vermelho das anotações.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TÍTULO DO CARROSSEL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Bowlby+One&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #d9d4c7; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+  svg.slide { width: 1080px; height: 1350px; display: block; flex: none; }
+  .hand { font-family: 'Architects Daughter', cursive; fill: #1E2A3A; }
+  .title { font-family: 'Bowlby One', sans-serif; fill: #1E2A3A; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 700; fill: #1E2A3A; }
+  .ink { fill: none; stroke: #1E2A3A; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .arrow { fill: none; stroke: #E04F3A; stroke-width: 4; stroke-linecap: round; }
+  .red { fill: #E04F3A; }
+  .num { font-family: 'Bowlby One', sans-serif; fill: #FFFFFF; }
+</style>
+</head>
+<body>
+
+<!-- coisas compartilhadas entre os slides -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.9 -0.35"/>
+    </filter>
+    <marker id="ah" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 6 L1 11" fill="none" stroke="#E04F3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- papel: o mesmo em todos os slides -->
+    <g id="fundo">
+      <rect width="1080" height="1350" fill="#F3EEE2"/>
+      <rect width="1080" height="1350" filter="url(#grain)" opacity=".55"/>
+    </g>
+
+    <!-- rodapé: assinatura fixa. O número do slide vai à parte (text.num) -->
+    <g id="rodape">
+      <rect x="0" y="1262" width="1080" height="88" fill="#1E2A3A"/>
+      <text x="48" y="1318" class="title" font-size="32" style="fill:#FFFFFF">Lucas Menezes</text>
+      <path d="M378 1282 L378 1330" stroke="#8A94A3" stroke-width="3" stroke-linecap="round"/>
+      <text x="402" y="1316" class="hand" font-size="28" style="fill:#F2A93B">TAGS</text>
+    </g>
+
+    <!-- desenhos da metáfora, reutilizados de slide em slide (centro em 0,0) -->
+    <g id="objeto" filter="url(#rough)">
+      <!-- a classe .ink tira o preenchimento: dê a cor com style="fill:..." -->
+      <rect x="-120" y="-90" width="240" height="180" rx="18" class="ink" style="fill:#F2A93B"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1. CAPA: termo grande + promessa + desenho principal + "arrasta" -->
+<svg class="slide" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <use href="#fundo"/>
+  <text x="80" y="300" class="title" font-size="120">TERMO</text>
+  <text x="80" y="390" class="hand" font-size="48">a promessa ou a pergunta do post</text>
+  <use href="#objeto" transform="translate(540 760) scale(1.6)"/>
+  <text x="760" y="1180" class="hand red" font-size="44">arrasta →</text>
+  <use href="#rodape"/>
+  <text x="1032" y="1320" text-anchor="end" class="num" font-size="32"></text>
+</svg>
+
+<!-- 2..N-1. MIOLO: uma ideia por slide (título 64+, texto 32+, um desenho, uma anotação em vermelho) -->
+<svg class="slide" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <use href="#fundo"/>
+  <text x="80" y="180" class="title" font-size="68">1. Título do passo</text>
+  <text class="hand" font-size="38">
+    <tspan x="80" y="270">Frase curta que explica o passo,</tspan>
+    <tspan x="80" y="320">no máximo duas ou três linhas.</tspan>
+  </text>
+  <use href="#objeto" transform="translate(540 700)"/>
+  <path class="arrow" marker-end="url(#ah)" d="M820 980 C 760 900, 700 860, 660 800"/>
+  <text x="700" y="1040" class="hand red" font-size="36">anotação à mão</text>
+  <text x="80" y="1180" class="mono" font-size="30">Codigo.Importante()</text>
+  <use href="#rodape"/>
+  <text x="1032" y="1320" text-anchor="end" class="num" font-size="32"></text>
+</svg>
+
+<!-- ÚLTIMO: resumo em 3 linhas + pergunta para comentar ou "salva para consultar" -->
+<svg class="slide" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <use href="#fundo"/>
+  <text x="80" y="200" class="title" font-size="72">Resumindo</text>
+  <text class="hand" font-size="40">
+    <tspan x="80" y="320">1. primeira ideia</tspan>
+    <tspan x="80" y="400">2. segunda ideia</tspan>
+    <tspan x="80" y="480">3. terceira ideia</tspan>
+  </text>
+  <text x="80" y="1100" class="hand red" font-size="40">pergunta para quem leu até aqui?</text>
+  <use href="#rodape"/>
+  <text x="1032" y="1320" text-anchor="end" class="num" font-size="32"></text>
+</svg>
+
+<script>
+  // numera os slides: "1/8", "2/8"...
+  const slides = [...document.querySelectorAll('svg.slide')];
+  slides.forEach((s, i) => s.querySelectorAll('.num').forEach((t) => { t.textContent = `${i + 1}/${slides.length}`; }));
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: criar-post-linkedin
-description: Cria o material de apoio visual de um post do LinkedIn do Lucas (infográfico animado no estilo desenhado à mão, gravado em MP4 e GIF) e revisa o texto que ele escreve. Use quando ele disser "quero postar sobre X", "cria uma arte para o LinkedIn", "material de apoio", "infográfico animado", "post do LinkedIn", "revisa meu post" ou trouxer um tema para publicar.
+description: Cria o material de apoio visual de um post do LinkedIn do Lucas (infográfico animado no estilo desenhado à mão, gravado em MP4 e GIF, ou carrossel em PDF) e revisa o texto que ele escreve. Use quando ele disser "quero postar sobre X", "cria uma arte para o LinkedIn", "material de apoio", "infográfico animado", "carrossel", "slides para o LinkedIn", "post do LinkedIn", "revisa meu post" ou trouxer um tema para publicar.
 ---
 
 # Criar post do LinkedIn
@@ -9,6 +9,10 @@ O fluxo é: **ele pensa no tema → a gente cria o material de apoio → ele esc
 O post é dele. O material precisa parecer feito à mão e com cuidado, não gerado.
 
 O fluxo tem quatro paradas. Não pule para a próxima sem ele confirmar.
+
+O material sai em um de dois **formatos**: **animação** (MP4 e GIF, este arquivo) ou **carrossel**
+(PDF de slides, para temas com passos, várias partes ou código para ler). Quando o formato for
+carrossel, leia [[Skills/criar-post-linkedin/carrossel|carrossel.md]]: ele troca as paradas 2 e 3.
 
 ## 0. Antes de propor
 
@@ -29,6 +33,8 @@ Proponha **3 conceitos bem diferentes entre si**, cada um com:
 - **Layout**: faixas comparativas (sem × com), lista de casos (4 a 5 faixas), diagonal
   antes/depois, linha do tempo, um objeto grande com anotações em volta, mapa...
 - **O que se move** e o "momento" da animação (o erro acontecendo, a fila andando, o clique).
+- **Formato**: animação ou carrossel, e por quê (critério em `carrossel.md`). No carrossel, em vez do
+  "que se move", diga quantos slides e o que a metáfora faz de slide em slide.
 
 Diga qual você recomenda e por quê. Se ele trouxer a própria ideia, ela vence: refine, não troque.
 **Pare aqui.**
