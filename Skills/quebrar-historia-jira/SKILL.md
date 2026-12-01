@@ -1,6 +1,6 @@
 ---
 name: quebrar-historia-jira
-description: Quebra uma história do Jira em tarefas pequenas, uma PR pequena cada (poucos arquivos para revisar), confere se as tarefas cobrem a história inteira e depois escreve as descrições prontas para colar no Jira. Use quando o Lucas mandar uma história (texto ou print) e/ou as tarefas que ele criou, ou disser "quebra essa história", "cria as tasks", "revisa as tarefas do Jira", "escreve as descrições das tarefas" ou "isso cobre a história?".
+description: Quebra uma história do Jira em tarefas pequenas, uma PR pequena cada (poucos arquivos para revisar), confere se as tarefas cobrem a história inteira e depois escreve as descrições prontas para colar no Jira. Use quando o Lucas mandar uma história (texto ou print) e/ou as tarefas que ele criou, ou disser "quebra essa história", "cria as tasks", "revisa as tarefas do Jira", "escreve as descrições das tarefas" ou "isso cobre a história?". Também classifica cada tarefa pelo Termo de Referência da CET (códigos H1, A1, B1, F1, T1, D1, D2 e complexidade) para cobrar todas as UST que a história de fato tem, e revisa o repositório atrás de trabalho já feito ou cobrável que ainda não virou tarefa.
 ---
 
 # Quebrar história do Jira em tarefas
@@ -11,6 +11,12 @@ arquivos alterados. Mais tarefas pequenas é melhor do que poucas grandes.
 > **Nunca sugira juntar tarefas para ter menos tarefas.** "Quebrar bem" quer dizer tarefas *menores*, não
 > *menos* tarefas. Juntar só se uma delas não compila nem funciona sozinha.
 
+O segundo objetivo é **cobrar da CET tudo o que a história tem de verdade**. O Termo de Referência (TR) paga
+cada **código** (H1, A1, B1, F1, T1, D1, D2) **uma vez por história**, vezes o fator de complexidade. Antes de
+começar, leia [tr-cet.md](tr-cet.md): o catálogo, os campos do Jira e os erros que fizeram o MDC perder UST.
+Maximizar é não deixar código real de fora e classificar certo para não ter glosa. **Nunca** é inventar
+trabalho ou cobrar a mesma entrega duas vezes.
+
 O fluxo tem três paradas. Não pule para a próxima sem o Lucas confirmar.
 
 ## 0. Juntar o que precisa (sem questionário)
@@ -20,10 +26,19 @@ tarefas criadas (número + título). Pode vir em texto ou print.
 
 - **Não abra com uma lista de perguntas.** Trabalhe com o que veio. Dúvida que bloqueia vai no fim da
   resposta, no máximo 3, e o resto vira premissa escrita ("considerei que...").
-- **Trabalhe só com a história.** Leia a descrição, os anexos (protótipos) e os prints que o Lucas mandar.
-  **Não vá olhar o código do repositório por conta própria**: só se ele pedir. *Por quê:* em 30/11/2026 o
-  Claude foi ao repositório sem ser pedido e o Lucas corrigiu ("eu mando as histórias e você me ajuda a
-  criar as tasks"). Se uma tarefa pode já existir no código, pergunte em vez de procurar.
+- **Leia a história primeiro**: descrição, anexos (protótipos) e os prints que o Lucas mandar.
+- **Depois revise o repositório do projeto** (só leitura; nada de editar, commitar ou mexer em branch). Desde
+  01/12/2026 isso faz parte da skill, a pedido do Lucas. O repositório é a pasta do projeto aberta na sessão
+  (no TERMAL, `cetsp-indicadores-termal`); se não estiver aberta, pergunte o caminho. Procure:
+  - o que a história pede e **já existe** no código (vira tarefa "já feita" com o commit/PR);
+  - trabalho feito com a chave de **outra** história ou adiantado de uma história futura
+    (`git log --all --grep "<chave>"`, `git log --all --oneline -- <pasta>`);
+  - migrations, decisões de arquitetura (padrões, bibliotecas novas, abstrações) e testes que o
+    trabalho da história gerou e que ainda não têm tarefa: são os códigos D1/D2, A1 e T1 que mais ficaram
+    de fora no MDC.
+  *Por quê da mudança:* em 30/11/2026 o Lucas tinha pedido para não olhar o código sem ser pedido. Em
+  01/12/2026 ele pediu que a revisão do repositório entrasse na skill, para achar o que o TR permite cobrar.
+  Continue sem alterar nada no repositório.
 - **Peça o contexto visual quando a história for confusa.** Um print da tela inteira (onde a seção fica,
   como se chega nela) ou o arquivo de exemplo (PDF gerado) resolve mais dúvida do que três perguntas.
 - Se o projeto tem nota em `Projetos/` no vault MegaBrain (o vault fica em `~/.claude/megabrain`; se o atalho
@@ -43,15 +58,26 @@ Responda nesta ordem:
 - integração com sistema externo (consultar e/ou enviar) e o que fazer quando ele cai;
 - tudo o que o protótipo mostra e a história não exclui explicitamente.
 
-**Frentes.** Diga quais das quatro frentes a história tem (ver "Regras do time"). Para cada frente sem
-tarefa, olhe se a história pede algo de verdade nela e o time não viu:
-- **Banco de dados:** coluna nova, situação nova, índice para a consulta nova, tabela de histórico,
-  semente de dados.
-- **Frontend:** mensagem, estado ou exibição que a história pede na tela.
-- **Backend:** validação que só a tela faz, endpoint que a tela vai precisar.
+**Códigos do TR.** Diga quais códigos a história tem (ver [tr-cet.md](tr-cet.md)). Para cada código sem
+tarefa, olhe na história **e no repositório** se existe trabalho real nele que o time não registrou:
+- **H1:** a história foi refinada? Então o H1 vai marcado na própria história. Confira se está.
+- **A1:** decisão de arquitetura nova: biblioteca, padrão de tratamento de erros, abstração, integração
+  com sistema novo, estratégia de cache/paginação. Título e justificativa próprios desta história.
+- **D1 ou D2:** tabela, coluna, situação, índice, histórico, semente. **D1 só** se a história cria o
+  modelo base do sistema; acrescentar a um modelo que já existe é **D2**.
+- **F1:** mensagem, estado ou exibição que a história pede na tela.
+- **B1:** validação que só a tela faz, endpoint que a tela vai precisar, integração, relatório.
+- **T1:** falta só por esquecimento: sempre proponha.
 
-Se achar, proponha a tarefa citando a regra que pede. Se não achar, diga "sem tarefa de Banco de dados:
-a história não muda nada no banco". A frente Testes falta só por esquecimento: sempre proponha.
+Se achar, proponha a tarefa citando a regra ou o commit que sustenta. Se não achar, diga "sem D2: a
+história não muda nada no banco". **Nunca invente trabalho para preencher um código.**
+
+**Complexidade.** Para cada código, sugira C1, C2 ou C3 pela tabela do [tr-cet.md](tr-cet.md). Quando
+sugerir C2 ou C3, escreva a justificativa (que regra, que sistema externo, que legado), porque ela tem que
+ir para a descrição da história.
+
+**Pelo repositório.** Liste o que a revisão do código achou: o que já existe ("já feita"), trabalho
+commitado com a chave de outra história, trabalho adiantado de história futura e entregas sobre mock.
 
 **Quebra.** Para cada tarefa grande demais, diga como dividir. Sinais de que está grande:
 - o título tem "e" (duas ações);
@@ -65,14 +91,19 @@ a história não muda nada no banco". A frente Testes falta só por esquecimento
 
 **Lista final** numa tabela, já na ordem de execução:
 
-| # | Tarefa | Arquivos (estim.) | Depende de |
-|---|---|---|---|
-| 181 | [Banco de dados] - Criar a estrutura da assinatura do Gestor | ~4 | — |
-| nova | [Backend] - Validar o encaminhamento da medição | ~6 | 181 |
+| # | Tarefa | Código TR | Compl. | Arquivos (estim.) | Depende de |
+|---|---|---|---|---|---|
+| 181 | [Banco de dados] - Criar a estrutura da assinatura do Gestor | D2 | C1 | ~4 | — |
+| nova | [Arquitetura] - Definir a biblioteca de geração de PDF | A1 | C1 | ~3 | — |
+| nova | [Backend] - Validar o encaminhamento da medição | B1 | C1 | ~6 | 181 |
 
-Marque as novas como `nova`, as que mudaram como `181 (ajustar título)` e as que o código já entrega como
-`nova · já feita (PR #49)`. Abaixo da tabela, uma linha
-com as frentes: `Frentes: Backend ✓ · Frontend ✓ · Banco de dados ✓ · Testes ✓`.
+Marque as novas como `nova`, as que mudaram como `181 (ajustar título)` ou `181 (D1 → D2)` e as que o código
+já entrega como `nova · já feita (PR #49)`. Abaixo da tabela, a conta da história:
+
+`UST: H1 16 ✓ · A1 10 ✓ · B1 21 ✓ · F1 21 ✓ · T1 10 ✓ · D2 4 ✓ = 82 (C1)`
+
+com ✗ e o motivo no código que ficou de fora ("D2 ✗: não mexe no banco"). Se algo ficou de fora por
+dúvida, diga quanto vale ("A1 +10 se a CET aceitar a definição do cache como arquitetura").
 
 **Ordem.** Banco → back → front de integração; o front de layout com dados fixos anda em paralelo desde o
 início. Testes por último. Diga o que pode andar em paralelo.
@@ -123,7 +154,13 @@ MDC-181 e MDC-182.
 - Use um nome só para o sistema externo dentro da mesma tarefa (ex.: "GC" no título e no texto, não
   "GC" num e "CET" no outro).
 - Título: `[Frente] - Verbo no infinitivo + o quê`. Frentes: `[Backend]`, `[Frontend]`, `[Banco de dados]`,
-  `[Testes]`.
+  `[Arquitetura]`, `[Testes]`.
+- Antes de cada bloco, ao lado do título, diga o que preencher nos campos do Jira:
+  `Código TR: B1 – Back-end · Complexidade: C1 · Nº OS: <da sprint>`. Subtarefa sem Código TR obriga quem
+  mede a adivinhar pelo título (83 de 99 no MDC estavam assim).
+- O título e o texto descrevem **o que de fato foi ou será feito**: nada de "testes de ponta a ponta" se o
+  teste é de unidade/integração. Evidência que não bate com o título vira glosa.
+- Se houver C2 ou C3, entregue também o parágrafo de justificativa para colar na **descrição da história**.
 - **Fora do escopo** segura a PR pequena: sem ele, quem pega a tarefa "aproveita" e vai somando.
 - Códigos HTTP e nomes de exceção: use os do projeto (olhe o tratador de exceções). Se não achou, diga
   que é sugestão.
@@ -135,17 +172,19 @@ MDC-181 e MDC-182.
 
 Se ele mandar o print do Jira depois de criar: confira títulos com texto colado a mais ("...Critérios"),
 prefixo sem ` - `, tipo errado do item, tarefa fora da história, e se as condicionais foram decididas.
+Confira também a medição: toda subtarefa com Código TR, Complexidade e Nº OS; H1 marcado na história; D1
+só onde nasce o modelo base; A1 sem título repetido de outra história.
 
 ## Regras do time
 
-- **O ponto ótimo é a história ter as quatro frentes**: pelo menos uma tarefa de `[Backend]`, uma de
-  `[Frontend]`, uma de `[Banco de dados]` e uma de `[Testes]`.
-  *Por quê:* o esforço da história conta **uma vez por frente presente**, não por tarefa. 20 tarefas de
-  Backend contam como 1 Backend; uma frente sem nenhuma tarefa conta 0.
-  - **Testes é obrigatória** em toda história.
-  - Backend, Frontend e Banco de dados: tenha uma de cada **quando fizer sentido**. Se a história não tem
-    nada de verdade numa frente, tudo bem ficar sem. **Nunca invente trabalho** para preencher a frente.
-  - Por isso quebrar uma frente em várias tarefas é de graça: deixa as PRs menores sem mudar a conta.
+- **O ponto ótimo é a história ter todos os códigos do TR que ela tem de verdade**: H1 na história, e
+  subtarefas de A1, B1, F1, T1 e D1/D2. Tabela e valores em [tr-cet.md](tr-cet.md).
+  *Por quê:* a CET paga **cada código uma vez por história**, não por tarefa. 20 tarefas B1 contam como
+  um B1; um código sem nenhuma tarefa conta 0.
+  - **T1 é obrigatório** em toda história, e **H1** em toda história refinada.
+  - A1, B1, F1 e D1/D2: tenha uma de cada **quando fizer sentido**. Se a história não tem nada de verdade
+    num código, tudo bem ficar sem. **Nunca invente trabalho** para preencher um código.
+  - Por isso quebrar um código em várias tarefas é de graça: deixa as PRs menores sem mudar a conta.
 - **Uma tarefa de `[Testes]` por história**, cobrindo backend e frontend juntos (fluxo de ponta a ponta e
   integração). Nunca separe testes por frente: a frente Testes conta uma vez de qualquer jeito, e duas
   tarefas só espalham o mesmo trabalho.
@@ -229,6 +268,9 @@ O Lucas manda só a chave ("MDC-82"). O fluxo:
 4. **Criar só com o "pode criar"**: `createJiraIssue` com `issueType: "Subtarefa"`, `parent: <história>` e a
    descrição em markdown. Crie **em lotes, na ordem das dependências**, para já usar as chaves reais
    (MDC-412) no "Depende de" das seguintes. Referência para tarefa ainda não criada: "(tarefa própria)".
+   **Preencha também Código TR, Complexidade e Nº OS.** Os IDs `customfield_*` mudam de site para site:
+   descubra lendo uma subtarefa que já tenha esses campos (`getJiraIssue` com `view: "full"`) e passe os
+   valores em `additional_fields`. Se não conseguir gravar, diga quais ficaram para o Lucas preencher na tela.
 5. **Links de bloqueio**: `executeWrite` com `createJiraIssueLink` e
    `{linkType: "Blocks", inwardIssue: <a que bloqueia>, outwardIssue: <a bloqueada>}`. A tarefa de Testes
    fica bloqueada pelas **últimas** da cadeia (as folhas), não por todas. Histórias ligadas entre si:
