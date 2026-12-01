@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CQRS no quadro do detetive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat:wght@700&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@700&display=block" rel="stylesheet">
+<style>
+  /* Estilo POST-ITS: quadro de cortiça, fichas, alfinetes e barbante. Ciclo de 10 s. */
+  html, body { margin: 0; background: #222; }
+  body { display: flex; justify-content: center; }
+  svg { width: 1080px; height: 1350px; display: block; }
+
+  .cav { font-family: 'Caveat', cursive; font-weight: 700; fill: #1E2A3A; }
+  .kal { font-family: 'Kalam', cursive; fill: #1E2A3A; }
+  .kb { font-family: 'Kalam', cursive; font-weight: 700; fill: #1E2A3A; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 700; fill: #1E2A3A; }
+  .sig { font-family: 'Bowlby One', sans-serif; }
+  .red { fill: #C62828; }
+  .paper { fill: #FBF7EE; stroke: #D9CFBE; stroke-width: 1.5; }
+  .string { fill: none; stroke: #B23A30; stroke-width: 3.5; stroke-linecap: round; }
+  .lit { fill: none; stroke: #FF3B2F; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 12; animation: flow .5s linear infinite; }
+  .arrow { fill: none; stroke: #C62828; stroke-width: 4; stroke-linecap: round; }
+  .mv { transform-box: view-box; transform-origin: 0 0; }
+  @keyframes flow { to { stroke-dashoffset: -14; } }
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#2A1A0A" flood-opacity=".35"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- cortiça: pontinhos escuros e claros -->
+    <filter id="corkDark" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="6"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.30  0 0 0 0 0.17  0 0 0 0 0.07  0 0 0 3 -1.75"/>
+    </filter>
+    <filter id="corkLight" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="13"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.78  0 0 0 3 -1.85"/>
+    </filter>
+    <filter id="woodgrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="2" seed="8"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.10  0 0 0 0 0.04  0 0 0 0.9 -0.3"/>
+    </filter>
+    <radialGradient id="vig" cx="50%" cy="45%" r="72%">
+      <stop offset="62%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".3"/>
+    </radialGradient>
+    <marker id="ah" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 6 L1 11" fill="none" stroke="#C62828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="pin">
+      <circle r="9" fill="#D7263D" stroke="#6E0F1B" stroke-width="2"/>
+      <circle cx="-3" cy="-3" r="3" fill="#FFFFFF" opacity=".75"/>
+    </g>
+    <g id="pinY">
+      <circle r="9" fill="#F2B134" stroke="#7A520E" stroke-width="2"/>
+      <circle cx="-3" cy="-3" r="3" fill="#FFFFFF" opacity=".75"/>
+    </g>
+    <!-- post-it de pergunta (centro em 0,0) -->
+    <g id="pergunta">
+      <rect x="-56" y="-38" width="112" height="76" fill="#FFB3C7" filter="url(#sombra)"/>
+      <rect x="-56" y="-38" width="112" height="12" fill="#F49AB2"/>
+      <text y="-2" text-anchor="middle" class="kb" font-size="22">Meus</text>
+      <text y="24" text-anchor="middle" class="kb" font-size="22">pedidos?</text>
+    </g>
+  </defs>
+
+  <!-- moldura e cortiça -->
+  <rect width="1080" height="1350" fill="#6B4423"/>
+  <rect width="1080" height="1350" filter="url(#woodgrain)"/>
+  <rect x="24" y="24" width="1032" height="1212" fill="#C8965F"/>
+  <rect x="24" y="24" width="1032" height="1212" filter="url(#corkDark)" opacity=".8"/>
+  <rect x="24" y="24" width="1032" height="1212" filter="url(#corkLight)" opacity=".6"/>
+  <rect x="24" y="24" width="1032" height="1212" fill="url(#vig)"/>
+
+  <!-- título -->
+  <g transform="rotate(-2 540 104)" filter="url(#sombra)">
+    <rect x="370" y="42" width="340" height="126" class="paper"/>
+  </g>
+  <text x="540" y="150" text-anchor="middle" class="cav" font-size="128" transform="rotate(-2 540 104)">CQRS</text>
+  <use href="#pin" x="392" y="62"/><use href="#pin" x="688" y="50"/>
+
+  <g transform="rotate(1 540 210)">
+    <rect x="128" y="183" width="824" height="54" fill="#FBF7EE" filter="url(#sombra)"/>
+    <text x="540" y="220" text-anchor="middle" class="kal" font-size="28">escreve 1× do jeito da regra, lê mil vezes do jeito da tela</text>
+  </g>
+
+  <!-- legenda -->
+  <g transform="rotate(5 925 100)">
+    <rect x="832" y="48" width="186" height="110" fill="#FFE27A" filter="url(#sombra)"/>
+    <rect x="832" y="48" width="186" height="14" fill="#F5D35C"/>
+    <path d="M852 92 C 890 112, 940 76, 998 96" class="string"/>
+    <use href="#pinY" x="852" y="92"/><use href="#pinY" x="998" y="96"/>
+    <text x="922" y="140" text-anchor="middle" class="kb" font-size="23">barbante = <tspan class="mono" font-size="23" fill="#C62828">JOIN</tspan></text>
+  </g>
+
+  <!-- cabeçalhos das colunas -->
+  <g transform="rotate(-1 285 300)">
+    <rect x="58" y="258" width="454" height="86" fill="#FBF7EE" filter="url(#sombra)"/>
+    <text x="285" y="300" text-anchor="middle" class="cav" font-size="50">Sem CQRS</text>
+    <text x="285" y="332" text-anchor="middle" class="kal" font-size="24">o caso é montado a cada pergunta</text>
+  </g>
+  <g transform="rotate(1 805 300)">
+    <rect x="578" y="258" width="454" height="86" fill="#FBF7EE" filter="url(#sombra)"/>
+    <text x="805" y="300" text-anchor="middle" class="cav" font-size="50">Com CQRS</text>
+    <text x="805" y="332" text-anchor="middle" class="kal" font-size="24">a ficha-resumo já está pronta</text>
+  </g>
+
+  <!-- ================= ESQUERDA: SEM CQRS ================= -->
+  <text x="285" y="384" text-anchor="middle" class="kb red" font-size="26">cada barbante é um JOIN</text>
+
+  <g transform="rotate(-2 157 450)" filter="url(#sombra)"><rect x="70" y="400" width="175" height="100" class="paper"/></g>
+  <g transform="rotate(-2 157 450)">
+    <text x="88" y="436" class="mono" font-size="24">Pedido</text>
+    <text x="88" y="466" class="kal" font-size="22">nº 1042</text>
+    <text x="88" y="492" class="kal" font-size="22">Aberto · 12/11</text>
+  </g>
+  <g transform="rotate(3 410 432)" filter="url(#sombra)"><rect x="330" y="395" width="160" height="78" class="paper"/></g>
+  <g transform="rotate(3 410 432)">
+    <text x="348" y="430" class="mono" font-size="24">Cliente</text>
+    <text x="348" y="460" class="kal" font-size="24">Ana</text>
+  </g>
+  <g transform="rotate(-3 120 610)" filter="url(#sombra)"><rect x="55" y="570" width="130" height="80" class="paper"/></g>
+  <g transform="rotate(-3 120 610)"><text x="66" y="607" class="mono" font-size="17">ItemPedido</text><text x="66" y="640" class="kal" font-size="21">R$ 79,90 ×1</text></g>
+  <g transform="rotate(2 265 610)" filter="url(#sombra)"><rect x="200" y="570" width="130" height="80" class="paper"/></g>
+  <g transform="rotate(2 265 610)"><text x="211" y="607" class="mono" font-size="17">ItemPedido</text><text x="211" y="640" class="kal" font-size="21">R$ 55,00 ×1</text></g>
+  <g transform="rotate(-1 410 610)" filter="url(#sombra)"><rect x="345" y="570" width="130" height="80" class="paper"/></g>
+  <g transform="rotate(-1 410 610)"><text x="356" y="607" class="mono" font-size="17">ItemPedido</text><text x="356" y="640" class="kal" font-size="21">R$ 55,00 ×1</text></g>
+
+  <!-- barbantes (o JOIN): fixos + versão acesa durante cada leitura -->
+  <path class="string" d="M160 508 C 230 534, 300 516, 342 478"/>
+  <path class="string" d="M160 508 C 148 520, 128 545, 120 578"/>
+  <path class="string" d="M160 508 C 200 520, 250 545, 265 578"/>
+  <path class="string" d="M160 508 C 250 525, 380 535, 410 578"/>
+  <g class="litPC" filter="url(#glow)"><path class="lit" d="M160 508 C 230 534, 300 516, 342 478"/></g>
+  <g class="litPI" filter="url(#glow)">
+    <path class="lit" d="M160 508 C 148 520, 128 545, 120 578"/>
+    <path class="lit" d="M160 508 C 200 520, 250 545, 265 578"/>
+    <path class="lit" d="M160 508 C 250 525, 380 535, 410 578"/>
+  </g>
+  <use href="#pin" x="160" y="508"/><use href="#pin" x="342" y="478"/>
+  <use href="#pin" x="120" y="578"/><use href="#pin" x="265" y="578"/><use href="#pin" x="410" y="578"/>
+
+  <!-- a soma refeita a cada leitura -->
+  <g class="soma">
+    <g transform="rotate(3 395 705)">
+      <rect x="300" y="665" width="190" height="80" fill="#FFE27A" filter="url(#sombra)"/>
+      <text x="318" y="697" class="kb" font-size="26">Σ 3 itens</text>
+      <text x="318" y="732" class="mono" font-size="24">R$ 189,90</text>
+    </g>
+  </g>
+
+  <!-- fila de perguntas -->
+  <use href="#pergunta" class="mv lq1"/>
+  <use href="#pergunta" class="mv lq2"/>
+  <use href="#pergunta" class="mv lq3"/>
+  <use href="#pergunta" class="mv lq4"/>
+  <use href="#pergunta" class="mv lq5"/>
+  <use href="#pergunta" class="mv lq6"/>
+
+  <text x="285" y="905" text-anchor="middle" class="kb red" font-size="26">a soma é refeita em toda leitura</text>
+
+  <g transform="rotate(-2 285 985)">
+    <rect x="110" y="925" width="350" height="122" fill="#A8D8F0" filter="url(#sombra)"/>
+    <rect x="110" y="925" width="350" height="14" fill="#93CBE6"/>
+    <text x="300" y="980" text-anchor="end" class="kal" font-size="30">leituras:</text>
+    <text x="300" y="1024" text-anchor="end" class="kb" font-size="32">joins:</text>
+    <g class="kal" font-size="30"><text x="316" y="980" class="L0">0</text><text x="316" y="980" class="L1">1</text><text x="316" y="980" class="L2">2</text></g>
+    <g class="kb red" font-size="32"><text x="316" y="1024" class="L0">0</text><text x="316" y="1024" class="L1">2</text><text x="316" y="1024" class="L2">4</text></g>
+  </g>
+
+  <!-- ================= DIREITA: COM CQRS ================= -->
+  <!-- lado da escrita, em miniatura -->
+  <g transform="rotate(-1 690 405)" filter="url(#sombra)"><rect x="630" y="372" width="120" height="66" class="paper"/></g>
+  <text x="644" y="412" class="mono" font-size="20" transform="rotate(-1 690 405)">Pedido</text>
+  <g transform="rotate(2 880 398)" filter="url(#sombra)"><rect x="830" y="372" width="104" height="54" class="paper"/></g>
+  <text x="842" y="406" class="mono" font-size="20" transform="rotate(2 880 398)">Cliente</text>
+  <g filter="url(#sombra)">
+    <rect x="640" y="458" width="64" height="40" class="paper" transform="rotate(-3 672 478)"/>
+    <rect x="722" y="460" width="64" height="40" class="paper" transform="rotate(2 754 480)"/>
+    <rect x="804" y="458" width="64" height="40" class="paper" transform="rotate(-2 836 478)"/>
+  </g>
+  <text x="648" y="484" class="mono" font-size="13" transform="rotate(-3 672 478)">Item</text>
+  <text x="730" y="486" class="mono" font-size="13" transform="rotate(2 754 480)">Item</text>
+  <text x="812" y="484" class="mono" font-size="13" transform="rotate(-2 836 478)">Item</text>
+  <path class="string" d="M690 434 C 760 440, 800 432, 838 418" stroke-width="2.5"/>
+  <path class="string" d="M690 434 C 684 444, 678 452, 672 462" stroke-width="2.5"/>
+  <path class="string" d="M690 434 C 715 444, 740 452, 754 464" stroke-width="2.5"/>
+  <path class="string" d="M690 434 C 760 444, 815 450, 836 462" stroke-width="2.5"/>
+  <use href="#pin" x="690" y="434" transform="translate(690 434) scale(.7) translate(-690 -434)"/>
+  <use href="#pin" x="838" y="418" transform="translate(838 418) scale(.7) translate(-838 -418)"/>
+  <text x="965" y="452" text-anchor="middle" class="kb" font-size="24">escrita:</text>
+  <text x="965" y="478" text-anchor="middle" class="kal" font-size="22">tabelas com</text>
+  <text x="965" y="502" text-anchor="middle" class="kal" font-size="22">as regras</text>
+
+  <path class="arrow" marker-end="url(#ah)" d="M752 508 C 760 535, 752 560, 742 586"/>
+  <text x="772" y="556" class="kb red" font-size="25">ao salvar, escreve 1×</text>
+
+  <!-- a ficha-resumo (tabela de leitura), escrita no começo do ciclo -->
+  <g class="mv resumo">
+    <g transform="rotate(-1)">
+      <rect x="-205" y="-90" width="410" height="180" fill="#FFFFFF" stroke="#D9CFBE" stroke-width="1.5" filter="url(#sombra)"/>
+      <path d="M-205 -42 L205 -42 M-205 -4 L205 -4 M-205 34 L205 34 M-205 72 L205 72" stroke="#A8C8E8" stroke-width="1.5"/>
+      <path d="M-170 -90 L-170 90" stroke="#E57373" stroke-width="2"/>
+      <rect class="flash" x="-205" y="-90" width="410" height="180" fill="none" stroke="#F2B134" stroke-width="8" filter="url(#glow)"/>
+      <text x="-158" y="-54" class="mono" font-size="28">PedidoResumo</text>
+      <text x="-158" y="-12" class="kb w1" font-size="28">nº 1042 · Ana</text>
+      <text x="-158" y="26" class="kb w2" font-size="28">3 itens · R$ 189,90</text>
+      <text x="-158" y="64" class="kb w3" font-size="28">Aberto · 12/11</text>
+      <use href="#pin" x="-170" y="-80"/><use href="#pin" x="180" y="-80"/>
+    </g>
+  </g>
+
+  <!-- perguntas respondidas na hora -->
+  <use href="#pergunta" class="mv rq1"/>
+  <use href="#pergunta" class="mv rq2"/>
+  <use href="#pergunta" class="mv rq3"/>
+  <use href="#pergunta" class="mv rq4"/>
+  <use href="#pergunta" class="mv rq5"/>
+  <use href="#pergunta" class="mv rq6"/>
+  <g class="check">
+    <circle cx="712" cy="822" r="20" fill="#3FA66B" stroke="#1E5E3A" stroke-width="2.5"/>
+    <path d="M702 822 L709 830 L723 814" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="890" y="836" text-anchor="middle" class="kb red" font-size="25">dado repetido</text>
+  <text x="890" y="864" text-anchor="middle" class="kb red" font-size="25">de propósito</text>
+
+  <text x="805" y="905" text-anchor="middle" class="kb red" font-size="26">leitura direta: sem join, sem soma</text>
+
+  <g transform="rotate(2 825 985)">
+    <rect x="650" y="925" width="350" height="122" fill="#B8E6A0" filter="url(#sombra)"/>
+    <rect x="650" y="925" width="350" height="14" fill="#A3D98A"/>
+    <text x="840" y="966" text-anchor="end" class="kal" font-size="28">escritas:</text>
+    <text x="840" y="1000" text-anchor="end" class="kal" font-size="28">leituras:</text>
+    <text x="840" y="1036" text-anchor="end" class="kb" font-size="30">joins:</text>
+    <g class="kal" font-size="28"><text x="856" y="966" class="E0">0</text><text x="856" y="966" class="E1">1</text></g>
+    <g class="kal" font-size="28">
+      <text x="856" y="1000" class="R0">0</text><text x="856" y="1000" class="R1">1</text><text x="856" y="1000" class="R2">2</text><text x="856" y="1000" class="R3">3</text><text x="856" y="1000" class="R4">4</text><text x="856" y="1000" class="R5">5</text><text x="856" y="1000" class="R6">6</text>
+    </g>
+    <text x="856" y="1036" class="kb" font-size="30" fill="#2E7D32" style="fill:#2E7D32">0</text>
+  </g>
+
+  <!-- ================= DEFINIÇÃO ================= -->
+  <g transform="rotate(-.6 540 1145)">
+    <rect x="70" y="1068" width="940" height="156" fill="#FFFFFF" stroke="#D9CFBE" stroke-width="1.5" filter="url(#sombra)"/>
+    <path d="M70 1120 L1010 1120 M70 1160 L1010 1160 M70 1200 L1010 1200" stroke="#A8C8E8" stroke-width="1.5"/>
+    <path d="M110 1068 L110 1224" stroke="#E57373" stroke-width="2"/>
+    <text x="128" y="1112" class="kal" font-size="30"><tspan class="mono" font-size="30">CQRS</tspan> = separar o modelo de <tspan class="kb">escrita</tspan> (as regras)</text>
+    <text x="128" y="1152" class="kal" font-size="30">do modelo de <tspan class="kb">leitura</tspan> (o formato da tela)</text>
+    <text x="128" y="1194" class="kb red" font-size="27">não precisa de dois bancos: pode ser outra tabela no mesmo banco</text>
+    <use href="#pin" x="540" y="1078"/>
+  </g>
+
+  <!-- ================= RODAPÉ ================= -->
+  <rect x="0" y="1236" width="1080" height="114" fill="#4E2F18"/>
+  <rect x="0" y="1236" width="1080" height="114" filter="url(#woodgrain)"/>
+  <text x="48" y="1310" class="sig" font-size="32" fill="#FBF7EE">Lucas Menezes</text>
+  <path d="M378 1276 L378 1324" stroke="#C9A06B" stroke-width="3" stroke-linecap="round"/>
+  <text x="402" y="1309" class="kal" font-size="30" style="fill:#FFE27A">Arquitetura · CQRS · Banco de dados</text>
+</svg>
+<script>
+  // Monta as animações (ciclo de 10 s). Percentuais = décimos de segundo.
+  const css = [];
+  const mov = (nome, quadros) => css.push(`.${nome}{animation:${nome} 10s linear infinite}@keyframes ${nome}{${quadros}}`);
+  const T = (x, y, o) => `transform:translate(${x}px,${y}px);opacity:${o}`;
+
+  // fila da esquerda: s0 = atendendo (105), s1 225, s2 345, s3 465; entrada por baixo
+  mov('lq1', `0%,8%{${T(105,880,0)}} 10%,40%{${T(105,810,1)}} 43%,100%{${T(105,770,0)}}`);
+  mov('lq2', `0%,23%{${T(225,880,0)}} 25%,40%{${T(225,810,1)}} 43%,70%{${T(105,810,1)}} 73%,100%{${T(105,770,0)}}`);
+  mov('lq3', `0%,41%{${T(225,880,0)}} 43%,70%{${T(225,810,1)}} 73%,96%{${T(105,810,1)}} 99%,100%{${T(105,810,0)}}`);
+  mov('lq4', `0%,53%{${T(345,880,0)}} 55%,70%{${T(345,810,1)}} 73%,96%{${T(225,810,1)}} 99%,100%{${T(225,810,0)}}`);
+  mov('lq5', `0%,72%{${T(345,880,0)}} 74%,96%{${T(345,810,1)}} 99%,100%{${T(345,810,0)}}`);
+  mov('lq6', `0%,83%{${T(465,880,0)}} 85%,96%{${T(465,810,1)}} 99%,100%{${T(465,810,0)}}`);
+
+  // durante cada leitura: barbante Pedido-Cliente, depois Pedido-Itens, depois a soma
+  const janelas = (pares) => {
+    const q = ['0%{opacity:0}'];
+    for (const [a, b] of pares) q.push(`${a - 0.5}%{opacity:0} ${a}%{opacity:1} ${b}%{opacity:1} ${b + 0.5}%{opacity:0}`);
+    q.push('100%{opacity:0}');
+    return q.join(' ');
+  };
+  mov('litPC', janelas([[12, 40], [45, 70], [75, 97]]));
+  mov('litPI', janelas([[20, 40], [53, 70], [83, 97]]));
+  mov('soma',  janelas([[28, 40], [61, 70], [91, 97]]));
+
+  // direita: a ficha é escrita no começo (1x) e as perguntas são respondidas na hora
+  mov('resumo', `0%,1%{transform:translate(805px,695px) scale(.92);opacity:0} 4%,96%{transform:translate(805px,695px) scale(1);opacity:1} 99%,100%{transform:translate(805px,695px) scale(1);opacity:0}`);
+  mov('w1', janelas([[2, 98]]));
+  mov('w2', janelas([[3, 98]]));
+  mov('w3', janelas([[4, 98]]));
+  const chegadas = [10, 25, 40, 55, 70, 85];
+  chegadas.forEach((t, i) => mov(`rq${i + 1}`,
+    `0%,${t - 2}%{${T(640,900,0)}} ${t}%,${t + 4}%{${T(640,845,1)}} ${t + 7}%,100%{${T(700,815,0)}}`));
+  mov('check', janelas(chegadas.map(t => [t + 1, t + 5])));
+  mov('flash', janelas(chegadas.map(t => [t + 1, t + 4])));
+
+  // contadores: cada número aparece entre dois cortes
+  const contador = (prefixo, cortes) => cortes.slice(0, -1).forEach((a, i) => {
+    const b = cortes[i + 1];
+    const q = a === 0 ? `0%{opacity:1} ${b}%{opacity:0} 100%{opacity:0}` : `0%{opacity:0} ${a}%{opacity:1} ${b}%{opacity:0} 100%{opacity:${b === 100 ? 1 : 0}}`;
+    css.push(`.${prefixo}${i}{animation:${prefixo}${i} 10s steps(1,end) infinite}@keyframes ${prefixo}${i}{${q}}`);
+  });
+  contador('L', [0, 40, 70, 100]);
+  contador('E', [0, 4, 100]);
+  contador('R', [0, 11, 26, 41, 56, 71, 86, 100]);
+
+  const estilo = document.createElement('style');
+  estilo.textContent = css.join('\n');
+  document.head.appendChild(estilo);
+
+  window.loopMs = 10000;
+  window.setFrame = (ms) => {
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; }
+  };
+</script>
+</body>
+</html>

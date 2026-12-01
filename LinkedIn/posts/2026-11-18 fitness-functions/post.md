@@ -1,7 +1,8 @@
 ---
+revisado: false
 tipo: post-linkedin
 tema: Fitness functions
-status: rascunho
+status: publicado
 publicado_em:
 ---
 # Fitness functions: o calibre da arquitetura
