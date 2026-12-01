@@ -78,6 +78,11 @@ O que dava glosa (perder UST na conferência):
 - **Critério da história sem evidência no código.** Risco de aceite parcial e de cair o IBE da sprint.
 - **Integração entregue sobre mock.** Registre na OS que depende da API da CET.
 
+Entregar tudo o que foi cobrado:
+- A UST só se sustenta se a história for **aceita**. Critério sem entrega é risco de aceite parcial, de
+  redutor no IBE e de glosa do que foi cobrado. Maximizar os códigos e garantir a entrega andam juntos:
+  todo critério da história tem tarefa, e toda tarefa cobrada tem entrega real.
+
 Nunca:
 - inventar trabalho para ganhar um código. Cada código cobrado aponta para algo real no código (commit, PR,
   migration, teste) ou para algo que a história de fato pede;

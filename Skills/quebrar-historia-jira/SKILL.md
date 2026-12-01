@@ -17,6 +17,18 @@ começar, leia [tr-cet.md](tr-cet.md): o catálogo, os campos do Jira e os erros
 Maximizar é não deixar código real de fora e classificar certo para não ter glosa. **Nunca** é inventar
 trabalho ou cobrar a mesma entrega duas vezes.
 
+O terceiro objetivo, que vale tanto quanto o segundo, é **garantir que tudo o que a história pede seja
+entregue**. Cobrar sem entregar é o pior cenário: a CET recusa o aceite da história, cai o IBE da sprint e
+a medição inteira perde credibilidade (no MDC, a seção "Medições do contrato" da MDC-76 estava nos
+critérios e não existia no código). Por isso:
+- **Toda regra, critério de aceite e item do protótipo tem uma tarefa responsável**, com o critério escrito
+  nos critérios de aceite dela. Nada fica "implícito" ou "de alguém".
+- Monte a **matriz de cobertura** na parada 1 (critério → tarefa) e não feche a lista com linha vazia.
+- O que não vai ser entregue nesta história (mudou de sprint, depende de API da CET, entregue sobre mock)
+  fica **escrito e combinado com o PO**, não esquecido: avise o Lucas para registrar no termo de encerramento.
+- Na revisão do repositório, confira **critério por critério** se o que está como "já feita" faz mesmo o que
+  a história pede, e não só algo parecido.
+
 O fluxo tem três paradas. Não pule para a próxima sem o Lucas confirmar.
 
 ## 0. Juntar o que precisa (sem questionário)
@@ -48,8 +60,10 @@ tarefas criadas (número + título). Pode vir em texto ou print.
 
 Responda nesta ordem:
 
-**Cobertura.** Cada regra de negócio e cada critério de aceite tem pelo menos uma tarefa? Mostre só o que
-**falta** ou está **coberto pela metade**, citando a regra ("regra 2", "critério 4"). Os buracos de sempre:
+**Cobertura (garantia de entrega).** Monte a matriz: cada regra de negócio, cada critério de aceite e cada
+item do protótipo, com a tarefa que entrega e o estado ("a fazer", "já feita (PR #49)", "ajustar",
+"combinar com o PO"). Destaque o que **falta** ou está **coberto pela metade**, citando a regra
+("regra 2", "critério 4"). A lista só fecha sem nenhuma linha sem tarefa. Os buracos de sempre:
 - validação no **backend** do que a tela já bloqueia (perfil, dono do recurso, situação, valor);
 - **quem pode**: ter o perfil é diferente de ser o dono daquele contrato/registro;
 - mensagens de erro da história que nenhuma tarefa de front mostra;
@@ -172,7 +186,8 @@ MDC-181 e MDC-182.
 
 Se ele mandar o print do Jira depois de criar: confira títulos com texto colado a mais ("...Critérios"),
 prefixo sem ` - `, tipo errado do item, tarefa fora da história, e se as condicionais foram decididas.
-Confira também a medição: toda subtarefa com Código TR, Complexidade e Nº OS; H1 marcado na história; D1
+Confira de novo a matriz de cobertura contra o que foi criado: todo critério da história tem que estar nos
+critérios de aceite de alguma subtarefa. Confira também a medição: toda subtarefa com Código TR, Complexidade e Nº OS; H1 marcado na história; D1
 só onde nasce o modelo base; A1 sem título repetido de outra história.
 
 ## Regras do time
