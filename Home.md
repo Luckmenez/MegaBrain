@@ -33,6 +33,7 @@ Links em cinza são notas que ainda não existem: a lista do que escrever depois
 ### .NET / EF Core
 - [[DbContext]]
 - [[Migrations]]
+- [[AsNoTracking e Change Tracker]]
 - [[Value Converter do EF Core]]
 - [[Serviço em segundo plano (BackgroundService)]]
 
