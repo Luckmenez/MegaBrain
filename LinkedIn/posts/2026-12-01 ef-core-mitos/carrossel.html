@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+  Carrossel: EF Core - 5 mitos e verdades. Estilo brutalista.
+  Gerado a partir de Skills/criar-post-linkedin/ferramentas/modelo-carrossel.html.
+  Fotos e PDF: node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/carrossel.mjs "<esta pasta>/carrossel.html"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>EF Core: 5 mitos e verdades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #888; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+  .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-sizing: border-box; flex: none; }
+  pre { margin: 0; white-space: pre; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+
+  /* ===== BRUTALISTA ===== */
+  .br { background: #FFE14D; color: #000; font-family: 'Space Mono', monospace; padding: 80px 72px; }
+  .br .card { background: #FFF; border: 6px solid #000; box-shadow: 14px 14px 0 #000; box-sizing: border-box; }
+  .br .black { background: #000; color: #FFF; }
+  .br .sticker { display: inline-block; background: #000; color: #FFE14D; font-family: 'Archivo Black'; font-size: 34px; padding: 10px 22px; transform: rotate(-3deg); }
+  .br .foot { padding: 0 72px 56px; font-size: 24px; font-weight: 700; }
+  .br .foot b { font-family: 'Archivo Black'; font-size: 32px; }
+  .br .hl { background: #000; color: #FFE14D; padding: 0 8px; }
+  .br .c { font-weight: 700; background: #FFF; border: 3px solid #000; padding: 0 8px; }
+
+  /* capa */
+  .br h1 { font-family: 'Archivo Black'; font-size: 200px; line-height: .86; letter-spacing: -.03em; margin: 56px 0 0; }
+  .br .capa-card { margin-top: 64px; padding: 40px 44px; transform: rotate(1.5deg); font-size: 42px; line-height: 1.28; font-weight: 700; }
+  .br .swipe { position: absolute; right: 72px; bottom: 170px; font-family: 'Archivo Black'; font-size: 40px; background: #000; color: #FFF; padding: 14px 26px; }
+
+  /* slides de mito/verdade */
+  .br .top { display: flex; align-items: center; gap: 24px; }
+  .br .top .n { font-family: 'Archivo Black'; font-size: 64px; line-height: 1; background: #000; color: #FFE14D; padding: 10px 22px; }
+  .br .top .q { font-family: 'Archivo Black'; font-size: 30px; }
+  .br .frase { position: relative; margin-top: 44px; }
+  .br .quote { padding: 40px 48px 100px; transform: rotate(-1.2deg); font-family: 'Archivo Black'; font-size: 64px; line-height: 1.08; }
+  .br .quote code { font-family: 'Space Mono'; font-weight: 700; font-size: 58px; background: #FFE14D; padding: 0 8px; }
+  .br .stamp { position: absolute; right: 8px; bottom: -60px; font-family: 'Archivo Black'; font-size: 92px; line-height: 1; padding: 10px 30px 14px; border: 10px solid; transform: rotate(-9deg); letter-spacing: .03em; }
+  .br .stamp.mito { color: #E0301E; border-color: #E0301E; background: #FFE14D; }
+  .br .stamp.verdade { font-size: 80px; color: #FFE14D; border-color: #000; background: #000; }
+  .br .exp { font-size: 36px; line-height: 1.38; font-weight: 700; margin: 108px 0 44px; }
+  .br .code { padding: 24px 34px 28px; margin-bottom: 34px; }
+  .br .code .lbl { font-family: 'Archivo Black'; font-size: 30px; margin-bottom: 10px; }
+  .br .code pre { font-size: 31px; line-height: 1.5; font-weight: 700; }
+  .br .code.ruim { transform: rotate(-1deg); }
+  .br .code.ruim .lbl { color: #E0301E; }
+  .br .code.bom { transform: rotate(.8deg); background: #000; color: #FFF; box-shadow: 14px 14px 0 #E0301E; }
+  .br .code.bom .lbl { color: #FFE14D; }
+  .br .cm { color: #9A9A9A; font-weight: 400; }
+  .br .kw { color: #FFE14D; }
+
+  /* resumo */
+  .br h2 { font-family: 'Archivo Black'; font-size: 120px; line-height: .95; margin: 48px 0 64px; }
+  .br .linha { display: flex; align-items: center; gap: 24px; padding: 24px 30px; margin-bottom: 24px; font-size: 35px; font-weight: 700; line-height: 1.25; }
+  .br .linha:nth-child(odd) { transform: rotate(-.7deg); }
+  .br .linha:nth-child(even) { transform: rotate(.6deg); }
+  .br .tag { flex: none; width: 190px; text-align: center; font-family: 'Archivo Black'; font-size: 28px; padding: 10px 0; }
+  .br .tag.mito { background: #E0301E; color: #FFF; }
+  .br .tag.verdade { background: #000; color: #FFE14D; }
+
+  /* fechamento */
+  .br .pergunta { margin-top: 300px; padding: 70px 60px; transform: rotate(-2deg); font-family: 'Archivo Black'; font-size: 112px; line-height: 1.02; color: #FFE14D; background: #000; box-shadow: 16px 16px 0 #E0301E; }
+  .br .salva { margin: 110px 0 0 220px; padding: 34px 44px; transform: rotate(2deg); font-size: 44px; font-weight: 700; display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="slide br">
+  <span class="sticker">MITO × VERDADE</span>
+  <h1>EF<br>CORE</h1>
+  <div class="card capa-card">5 frases que todo mundo repete sobre o Entity Framework.<br><br><span class="hl">Só 2 são verdade.</span></div>
+  <div class="swipe">ARRASTA →</div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 2. async -->
+<section class="slide br">
+  <div class="top"><span class="n">#1</span><span class="q">MITO OU VERDADE?</span></div>
+  <div class="frase">
+    <div class="card quote">"<code>async</code> deixa a consulta mais rápida"</div>
+    <div class="stamp mito">MITO</div>
+  </div>
+  <p class="exp">A consulta demora o mesmo. O <span class="c">await</span> libera a thread enquanto o banco responde, e a API <span class="hl">atende mais gente ao mesmo tempo</span>.</p>
+  <div class="card code bom"><div class="lbl">✓ NA PRÁTICA</div><pre>var pedidos = <span class="kw">await</span> db.Pedidos
+    .ToListAsync();</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 3. SaveChanges -->
+<section class="slide br">
+  <div class="top"><span class="n">#2</span><span class="q">MITO OU VERDADE?</span></div>
+  <div class="frase">
+    <div class="card quote">"Chamar <code>SaveChanges</code> depois de cada <code>Add</code> é mais seguro"</div>
+    <div class="stamp mito">MITO</div>
+  </div>
+  <p class="exp">Cada <span class="c">SaveChanges</span> é uma ida ao banco e uma transação. Se o terceiro falhar, os dois primeiros já foram. <span class="hl">Um só no fim salva tudo ou nada.</span></p>
+  <div class="card code bom"><div class="lbl">✓ NA PRÁTICA</div><pre>db.Pedidos.Add(pedido);
+db.Itens.AddRange(itens);
+<span class="kw">await</span> db.SaveChangesAsync(); <span class="cm">// tudo ou nada</span></pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 4. ToList antes do Where -->
+<section class="slide br">
+  <div class="top"><span class="n">#3</span><span class="q">MITO OU VERDADE?</span></div>
+  <div class="frase">
+    <div class="card quote">"<code>ToList()</code> antes do <code>Where</code> dá no mesmo"</div>
+    <div class="stamp mito">MITO</div>
+  </div>
+  <p class="exp">O <span class="c">ToList()</span> executa a consulta. O <span class="c">Where</span> depois dele filtra na memória, com a <span class="hl">tabela inteira já carregada</span>.</p>
+  <div class="card code ruim"><div class="lbl">✕ TRAZ A TABELA TODA</div><pre>db.Pedidos.ToList().Where(p => p.Pago)</pre></div>
+  <div class="card code bom"><div class="lbl">✓ FILTRA NO BANCO</div><pre>db.Pedidos.Where(p => p.Pago).ToList()</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 5. AsNoTracking -->
+<section class="slide br">
+  <div class="top"><span class="n">#4</span><span class="q">MITO OU VERDADE?</span></div>
+  <div class="frase">
+    <div class="card quote">"<code>AsNoTracking</code> é para consulta só de leitura"</div>
+    <div class="stamp verdade">VERDADE</div>
+  </div>
+  <p class="exp">Sem rastrear mudanças, o EF gasta <span class="hl">menos memória e CPU</span>. Só não espere que o <span class="c">SaveChanges</span> salve o que você alterar nessas entidades.</p>
+  <div class="card code bom"><div class="lbl">✓ NA PRÁTICA</div><pre>db.Pedidos
+  .AsNoTracking()
+  .Where(p => p.Pago)
+  .ToList();</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 6. Find -->
+<section class="slide br">
+  <div class="top"><span class="n">#5</span><span class="q">MITO OU VERDADE?</span></div>
+  <div class="frase">
+    <div class="card quote">"<code>Find</code> olha a memória antes de ir ao banco"</div>
+    <div class="stamp verdade">VERDADE</div>
+  </div>
+  <p class="exp">Se o contexto já está rastreando a entidade com aquela chave, o <span class="c">Find</span> devolve <span class="hl">sem consultar</span>. O <span class="c">FirstOrDefault</span> sempre vai ao banco.</p>
+  <div class="card code bom"><div class="lbl">✓ NA PRÁTICA</div><pre>var pedido = <span class="kw">await</span> db.Pedidos
+    .FindAsync(id);</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 7. RESUMO -->
+<section class="slide br">
+  <span class="sticker">PARA SALVAR</span>
+  <h2>RESUMINDO</h2>
+  <div>
+    <div class="card linha"><span class="tag mito">MITO</span><span>async libera a thread, não acelera o banco</span></div>
+    <div class="card linha"><span class="tag mito">MITO</span><span>um SaveChanges no fim: tudo ou nada</span></div>
+    <div class="card linha"><span class="tag mito">MITO</span><span>Where antes do ToList, sempre</span></div>
+    <div class="card linha"><span class="tag verdade">VERDADE</span><span>AsNoTracking quando for só ler</span></div>
+    <div class="card linha"><span class="tag verdade">VERDADE</span><span>Find olha a memória antes do banco</span></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<!-- 8. FECHAMENTO -->
+<section class="slide br">
+  <div class="pergunta">Qual desses você já acreditou?</div>
+  <div class="card salva">Salva para consultar depois.</div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore</span><span class="num"></span></div>
+</section>
+
+<script>
+  // numera os slides de cada estilo: "1/8", "2/8"... (o estilo é a 2ª classe do slide)
+  const slides = [...document.querySelectorAll('.slide')];
+  const porEstilo = {};
+  for (const s of slides) (porEstilo[s.classList[1]] ??= []).push(s);
+  for (const grupo of Object.values(porEstilo)) {
+    grupo.forEach((s, i) => s.querySelectorAll('.num').forEach((n) => {
+      const pad = (v) => String(v).padStart(Number(n.dataset.pad ?? 1), '0');
+      n.textContent = `${pad(i + 1)}${n.dataset.sep ?? '/'}${pad(grupo.length)}`;
+    }));
+  }
+</script>
+</body>
+</html>
