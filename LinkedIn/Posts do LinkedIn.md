@@ -27,7 +27,7 @@ o mesmo **estilo** do último post do mesmo formato. Cada formato tem os seus es
 | 2026-11-16 | [[LinkedIn/posts/2026-11-16 tempos-de-vida-di/post\|Tempos de vida na DI]] | animação | copo, caneca e garrafa do escritório | lousa | 3 colunas + contadores + código | azul-céu + rosa (giz) | rascunho |
 | 2026-11-18 | [[LinkedIn/posts/2026-11-18 fitness-functions/post\|Fitness functions]] | animação | calibre "passa / não passa" de fábrica | blueprint | objeto central (esteira + calibre) + anexo de código | branco + verde/vermelho de status | publicado (data a confirmar) |
 | 2026-11-27 | [[LinkedIn/posts/2026-11-27 cqrs/post\|CQRS]] | animação | quadro do detetive: fichas, barbantes (JOIN) e ficha-resumo | post-its | 2 colunas (sem × com) + contadores + ficha de definição | vermelho do barbante + amarelo dos post-its | rascunho |
-| 2026-12-01 | [[LinkedIn/posts/2026-12-01 ef-core-mitos/post\|EF Core: 5 mitos e verdades]] | carrossel (8 slides) | sem metáfora (carimbos MITO/VERDADE) | brutalista | capa + 5 cards de mito/verdade com código + resumo + pergunta | amarelo + preto + vermelho do carimbo | rascunho |
+| 2026-12-01 | [[LinkedIn/posts/2026-12-01 ef-core-mitos/post\|EF Core: 5 mitos e verdades]] | carrossel (8 slides) | sem metáfora (carimbos MITO/VERDADE) | brutalista | capa + 5 cards de mito/verdade com código + resumo + pergunta | amarelo + preto + vermelho do carimbo | pronto |
 
 ## Ideias de tema
 - async/await: o garçom que atende outras mesas enquanto a cozinha prepara
