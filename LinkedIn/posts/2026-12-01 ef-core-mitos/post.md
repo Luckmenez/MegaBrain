@@ -2,7 +2,7 @@
 tipo: post-linkedin
 tema: EF Core - mitos e verdades
 formato: carrossel
-status: rascunho
+status: pronto
 publicado_em:
 ---
 # EF Core: 5 mitos e verdades
@@ -30,5 +30,26 @@ Entity Framework, o carimbo, a explicação curta e o código. Título do docume
 8. **Fechamento**: "Qual desses você já acreditou?" + "Salva para consultar depois."
 
 ## Texto do post (escrito pelo Lucas)
+**EF Core: mitos x verdades. Só 2 dessas 5 frases são verdade.**
+
+Quem conhece o Entity Framework sabe como ele facilita a vida da equipe de desenvolvimento. Ele é uma mão na roda tanto para lidar com as tabelas no banco de dados usando as migrations quanto para executar qualquer CRUD com métodos que funcionam igual em qualquer banco.
+
+Contudo, existem algumas pegadinhas em que muita gente que está começando cai, assim como um dia eu também caí.
+
+E não é só por falta de leitura da documentação: em alguns casos, podem acontecer até falhas silenciosas!
+
+Aqui eu separei 5 frases que todo mundo repete sobre o EF. Arrasta o carrossel e tenta adivinhar antes de ver o carimbo: mito ou verdade?
+
+Qual desses você já acreditou? Conta nos comentários.
+
+#dotnet #efcore #csharp
 
 ## Revisão
+Sugestões pontuais sobre o texto do Lucas; ele pediu a versão na íntegra e aprovou:
+- Gancho: "Mitos x Verdades" virou o termo técnico + a provocação da capa ("só 2 são verdade").
+- 1º parágrafo: vírgula virou ponto; "métodos agnósticos" trocado por "funcionam igual em qualquer banco"
+  (agnóstico no EF é sobre o banco, não sobre o CRUD).
+- Português: "pegadinhas em que muita gente cai", "não é só por falta", "podem acontecer".
+- Último parágrafo: falava com dois públicos; passou a falar com quem está começando e explica o jogo
+  do carrossel (mito ou verdade).
+- Fechamento: a pergunta do último slide + `#dotnet #efcore #csharp`.
