@@ -29,6 +29,8 @@ Estes não têm frontmatter de nota, então não aparecem nas listas acima:
 - [ ] [[Skills/registrar-no-cerebro/SKILL|registrar-no-cerebro]]: skill
 - [ ] [[Skills/revisar-conceito/SKILL|revisar-conceito]]: skill
 - [ ] [[Skills/quebrar-historia-jira/SKILL|quebrar-historia-jira]]: skill
+- [ ] `Skills/the-judge/references/review-standards.md`: item 8 do Pass C (ternário encadeado)
+- [ ] [[Skills/boas-praticas/SKILL|boas-praticas]]: skill nova
 - [ ] `Skills/instalar.ps1` e `Skills/instalar.sh`: scripts de instalação
 - [ ] [[Templates/Padrao|Template de padrão]] e [[Templates/Projeto|Template de projeto]]
 

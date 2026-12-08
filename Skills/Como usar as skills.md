@@ -17,6 +17,7 @@ O que é uma skill: ver [[Skills do Claude Code]].
 | [[Skills/revisar-conceito/SKILL\|revisar-conceito]] | O Claude me faz perguntas sobre um conceito e corrige | `/revisar-conceito Unit of Work` ou "me testa em DI" |
 | [[Skills/quebrar-historia-jira/SKILL\|quebrar-historia-jira]] | Quebrar uma história do Jira em tarefas de PR pequena, conferir a cobertura e escrever as descrições | `/quebrar-historia-jira` e colar a história e as tarefas (texto ou print) |
 | [[Skills/criar-post-linkedin/SKILL\|criar-post-linkedin]] | Criar o infográfico animado (MP4 e GIF) ou o carrossel (PDF, ver [[Skills/criar-post-linkedin/carrossel\|carrossel]]) de um post do LinkedIn e revisar o texto que eu escrevo. Registro em [[Posts do LinkedIn]]. Precisa do Node e do Chrome | `/criar-post-linkedin` ou "quero postar sobre X" |
+| [[Skills/boas-praticas/SKILL\|boas-praticas]] | Boas práticas que o Claude segue ao escrever código para mim, em C# e TS (hoje: nada de ternário encadeado). Aponta para as notas de `Padrões/` | Automática ao implementar; ou `/boas-praticas` |
 | [[Skills/the-judge/SKILL\|the-judge]] | Revisar uma PR com evidência e mostrar no chat tudo o que ela acusa, com `arquivo:linha`. Só posta no GitHub se eu pedir. Lê a PR só com git, sem `gh`; o `gh` logado só é preciso para postar | `/the-judge` ou "revise esse PR em português" |
 
 > [!note] the-judge é de terceiros

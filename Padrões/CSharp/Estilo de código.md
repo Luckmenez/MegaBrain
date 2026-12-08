@@ -36,6 +36,32 @@ Parte de [[CSharp|Padrões de C#]]. Só vale item marcado `- [x]`.
 - [x] Em projeto de curso: seguir os nomes do curso.
 - [x] Geralmente existe um apontamento no README.md para dizer que é curso ou não, caso contrário pode ser perguntadol.
 
+## Condicionais
+- [x] Evitar ternário encadeado (ternário dentro de ternário). Trocar por uma destas saídas:
+  - **Função separada** com `if` e retorno antecipado, um caso por bloco;
+  - **Mapa de chave para valor**: object literal no TypeScript, `Dictionary` ou `switch` expression no C#;
+  - **Variáveis com nome** para cada pedaço, montadas antes de usar.
+  *Por quê:* cada `? :` a mais obriga quem lê a guardar na cabeça todas as condições de cima para saber em
+  qual ramo está, e um objeto grande dentro do ramo esconde onde um caso termina e o outro começa. Vale para
+  o front (TS) também.
+  Caso real: `web/src/components/comparativos/TelaComparativos.tsx` no [cetsp-indicadores-termal](https://github.com/RautakiTecnologia/cetsp-indicadores-termal)
+  (PR 122, commit `21acee5`), que o revisor da PR pediu para quebrar:
+  ```tsx
+  aba === 'comparacao-semanal'
+    ? comparacao && !comparacaoAnterior
+      ? { titulo: ..., paineis: [...], baixarExcel: ... }
+      : null
+    : graficoDiario && !graficoAnterior && quantidade === quantidadeDaBusca
+      ? { titulo: ..., paineis: [...], baixarExcel: ... }
+      : null
+  ```
+  Melhor: uma função por aba (`exportacaoDaComparacao()`, `exportacaoDoGraficoDiario()`), cada uma com
+  `if (!pronto) return null;`, escolhidas por um mapa:
+  `const exportacaoPorAba = { 'comparacao-semanal': exportacaoDaComparacao, 'grafico-diario': exportacaoDoGraficoDiario };`
+  e depois `exportacaoPorAba[aba]()`.
+  O Claude segue isso ao escrever código pela skill [[Skills/boas-praticas/SKILL|boas-praticas]], e a
+  [[Skills/the-judge/SKILL|the-judge]] aponta nas revisões.
+
 ## Comentários
 - [x] Comentário explica o **porquê** ou uma regra de negócio, não o que a linha faz.
   Exemplo bom: `// O ano do número é o do envio, não o da competência`.

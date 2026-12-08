@@ -54,6 +54,7 @@ This is the ambitious pass. Do not stop at "this could be a bit cleaner." Active
 5. **Types and boundaries.** Question unnecessary optionality, `unknown`, `any`, and cast-heavy code where a clearer type boundary could exist. A silent fallback papering over an unclear invariant is a signal the boundary should be explicit.
 6. **Canonical layer and reuse.** Feature logic leaking into shared paths, implementation details leaking through APIs, and bespoke helpers duplicating an existing canonical utility all normalize architectural drift. Push code to the package, service, or module that already owns the concept.
 7. **Orchestration and atomicity.** Independent work serialized for no reason, and related updates that can leave state half-applied, are design smells when the cleaner structure is obvious. Do not micro-optimize; do flag avoidable orchestration complexity.
+8. **Nested ternaries (Lucas's rule, C# and TS).** Always flag a ternary inside another ternary added or extended by the PR, at least as 🟡; 🟠 when a branch holds a large object or JSX block. Suggest a concrete way out: a separate function with `if` and early return per case, a key-to-value map (object literal in TS, `Dictionary` or `switch` expression in C#), or named variables built before use. A single-level ternary is fine. Real case and wording: `Padrões/CSharp/Estilo de código.md`, section "Condicionais", in the MegaBrain vault.
 
 ### Primary questions per meaningful change
 
