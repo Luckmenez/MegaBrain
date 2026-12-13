@@ -1,0 +1,13 @@
+#!/bin/sh
+# Tira da mensagem do commit qualquer marca de autoria do Claude, venha de onde vier
+# (Claude Code em qualquer maquina, outro editor, mensagem colada).
+# Ligado em todos os repositorios pelo core.hooksPath global (Skills/instalar.ps1 / .sh).
+
+msg="$1"
+tmp="$msg.sem-claude"
+
+grep -viE '^[[:space:]]*Co-Authored-By:.*(claude|anthropic)|Generated with \[?Claude|^[[:space:]]*Claude-Session:|claude\.ai/code/session' "$msg" > "$tmp"
+mv "$tmp" "$msg"
+
+# Com o hooksPath global, o git deixa de olhar .git/hooks do repositorio: chama o de la, se existir.
+. "$(dirname "$0")/passar-adiante"

@@ -40,6 +40,31 @@ for pasta in "$origem"/*/; do
   fi
 done
 
+# Sem autoria do Claude em commit e PR, em toda máquina:
+# 1) o Claude Code não escreve a atribuição (attribution em ~/.claude/settings.json);
+# 2) o hook commit-msg de Skills/git-hooks apaga a linha se ela aparecer mesmo assim.
+settings="$HOME/.claude/settings.json"
+if command -v node >/dev/null 2>&1; then
+  node -e '
+    const fs = require("fs"); const f = process.argv[1];
+    const c = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+    c.attribution = { commit: "", pr: "", sessionUrl: false };
+    fs.writeFileSync(f, JSON.stringify(c, null, 2) + "\n");
+  ' "$settings" && echo "ok        attribution desligada em $settings"
+else
+  echo "AVISO     sem Node: ponha à mão em $settings  \"attribution\": {\"commit\": \"\", \"pr\": \"\", \"sessionUrl\": false}"
+fi
+
+hooks="$origem/git-hooks"
+chmod +x "$hooks"/* 2>/dev/null
+atual="$(git config --global --get core.hooksPath)"
+if [ -z "$atual" ] || [ "$atual" = "$hooks" ]; then
+  git config --global core.hooksPath "$hooks"
+  echo "ok        git core.hooksPath -> $hooks"
+else
+  echo "ATENÇÃO   git core.hooksPath já aponta para $atual. Ajuste à mão para $hooks."
+fi
+
 # Skills com scripts em Node (pasta ferramentas/ com package.json): instala as dependências.
 for pasta in "$origem"/*/ferramentas/; do
   [ -f "$pasta/package.json" ] || continue

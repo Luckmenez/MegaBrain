@@ -44,6 +44,30 @@ Get-ChildItem -Path $origem -Directory | Where-Object { Test-Path (Join-Path $_.
     }
 }
 
+# Sem autoria do Claude em commit e PR, em toda maquina:
+# 1) o Claude Code nao escreve a atribuicao (attribution em ~/.claude/settings.json);
+# 2) o hook commit-msg de Skills/git-hooks apaga a linha se ela aparecer mesmo assim.
+$settings = Join-Path $claude 'settings.json'
+if (Test-Path $settings) {
+    $config = Get-Content $settings -Raw -Encoding UTF8 | ConvertFrom-Json
+} else {
+    $config = New-Object PSObject
+}
+$atribuicao = [PSCustomObject]@{ commit = ''; pr = ''; sessionUrl = $false }
+$config | Add-Member -NotePropertyName attribution -NotePropertyValue $atribuicao -Force
+$json = $config | ConvertTo-Json -Depth 20
+[System.IO.File]::WriteAllText($settings, $json, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "ok        attribution desligada em $settings"
+
+$hooks = (Join-Path $origem 'git-hooks') -replace '\\', '/'
+$atual = git config --global --get core.hooksPath
+if (-not $atual -or $atual -eq $hooks) {
+    git config --global core.hooksPath $hooks
+    Write-Host "ok        git core.hooksPath -> $hooks"
+} else {
+    Write-Host "ATENCAO   git core.hooksPath ja aponta para $atual. Ajuste a mao para $hooks."
+}
+
 # Skills com scripts em Node (pasta ferramentas/ com package.json): instala as dependencias.
 $node = Get-Command npm -ErrorAction SilentlyContinue
 Get-ChildItem -Path $origem -Directory | ForEach-Object {

@@ -1,0 +1,3 @@
+#!/bin/sh
+# So repassa para o hook do repositorio (ver passar-adiante).
+. "$(dirname "$0")/passar-adiante"

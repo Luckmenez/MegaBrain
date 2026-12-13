@@ -31,7 +31,10 @@ Estes não têm frontmatter de nota, então não aparecem nas listas acima:
 - [ ] [[Skills/quebrar-historia-jira/SKILL|quebrar-historia-jira]]: skill
 - [ ] `Skills/the-judge/references/review-standards.md`: item 8 do Pass C (ternário encadeado)
 - [ ] [[Skills/boas-praticas/SKILL|boas-praticas]]: skill nova
-- [ ] `Skills/instalar.ps1` e `Skills/instalar.sh`: scripts de instalação
+- [ ] `Skills/instalar.ps1` e `Skills/instalar.sh`: scripts de instalação (agora também desligam a atribuição do
+  Claude no `~/.claude/settings.json` e ligam o `core.hooksPath` global em `Skills/git-hooks/`)
+- [ ] `Skills/git-hooks/`: o `commit-msg` apaga do commit qualquer `Co-Authored-By` do Claude, "Generated with
+  Claude Code" e link de sessão; `passar-adiante` e os outros hooks só repassam para o `.git/hooks` do repositório
 - [ ] [[Templates/Padrao|Template de padrão]] e [[Templates/Projeto|Template de projeto]]
 
 ## Ver exatamente o que mudou
