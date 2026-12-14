@@ -364,6 +364,29 @@ Termal vira o lado de leitura já em [[Modelo estrela (data warehouse)|modelo es
 - Board no Miro: https://miro.com/app/board/uXjVEDIjHx4=/ (1 arquitetura proposta, 2 uma execução do Worker,
   3 modelo estrela, 4 exemplo CET x estrela, 5 arquitetura de hoje, 6 arquitetura prevista)
 
+## Deploy na CET (homologação)
+**Quem publica é a própria CET**, à mão. Nós entregamos um pacote: scripts SQL, a API compilada (*publish*) e um
+`LEIA-ME`. Ver [[2026-12-03 Deploy do Termal no IIS da CET sem proxy]] e [[Hospedar ASP.NET Core no IIS]].
+
+**O ambiente** (pelo deploy do Trânsito Agora, no mesmo servidor):
+- servidor Windows antigo, com IIS **sem URL Rewrite e sem ARR**, e a CET **não instala nada**;
+- runtimes do .NET até o **10** instalados, com apps .NET 10 já rodando;
+- cada sistema fica numa **subpasta** do site, como *Application*, com um pool próprio.
+
+**Como o Termal se encaixa:**
+- a API entrega o front (`wwwroot`): uma Application só, sem proxy;
+- rotas com `#` e caminhos relativos, para rodar em qualquer subpasta;
+- pool **No Managed Code**, sempre ligado (por causa da busca em segundo plano);
+- **migrations viram scripts SQL** que a CET roda no SSMS (`dotnet ef migrations script --idempotent`).
+  - Cuidado: no script idempotente, um `UPDATE` cru que usa uma coluna criada na mesma migration falha. A saída é
+    envolver o `UPDATE` em `EXEC(N'...')`.
+
+**Do lado da CET:** criar a Application e o pool, preencher o `appsettings.Homologacao.json` (WazeApi, grupo do AD,
+chave do JWT, banco), rodar os scripts e liberar a saída por HTTPS para a WazeApi e o AD.
+
+**Para atualizar:** `app_offline.htm`, copiar tudo menos o `appsettings.Homologacao.json`, tirar o
+`app_offline.htm` e conferir o `/health`.
+
 ## Conceitos usados aqui
 - [[Arquitetura em camadas]]
 - [[Gateway]]: `ICetGateway` (login) e `IWazeApiGateway` (lentidão) no Dominio, implementados na Infra
@@ -374,15 +397,22 @@ Termal vira o lado de leitura já em [[Modelo estrela (data warehouse)|modelo es
 - [[Records]]: DTOs da `Comunicacao`
 - [[Migrations]]
 - [[Modelo estrela (data warehouse)]]: estudo do DW; a `IndiceDeLentidao` já é longa (uma linha por horário)
+- [[Hospedar ASP.NET Core no IIS]]: o deploy na CET
 
 ## Decisões
+- [[2026-12-07 Exportar Excel no servidor e imagem e PDF no navegador]]
+- [[2026-12-07 Calcular os limites do Gráfico diário na hora]]
 - [[2026-11-23 Copiar o domínio do Termal do framework]]
 - [[2026-11-24 Buscar os dias anteriores por uma fila no banco]]
 - [[2026-12-13 Preparar o banco do Termal como data warehouse]] (proposta, sem aprovação da CET)
+- [[2026-12-03 Deploy do Termal no IIS da CET sem proxy]]
 
 ## Próximos passos
 - [ ] Levar à CET as perguntas do estudo do DW: volume das `Fato_Wz*`, views ou API, CSV do histórico, script do
   estudo, nível do Waze na `wzJams`, histórico dos critérios, suspensão de volta para a `Rodizio.Suspensao`.
+- [ ] **Deploy:** servir o front pela API, com rotas `#` e caminhos relativos, e refazer o pacote e o `LEIA-ME`.
+- [ ] **Deploy:** confirmar com a CET o módulo do ASP.NET Core no IIS e a pré-carga (*Application Initialization*).
+- [ ] **Deploy:** abrir o PR da correção da migration `DesisteDoDiaQueFalha` (o `UPDATE` dentro de `EXEC`).
 - [ ] Descobrir por que a CET falha em **09/12/2025** (o motivo agora fica em `UltimaFalha`).
 - [ ] Confirmar com a CET **desde quando a WazeApi tem dado** (`Termal:DiasAnteriores:PrimeiroDia`, hoje 2019-01-01).
 - [ ] **Carga inicial** do histórico desde 2019, sem depender de alguém abrir cada ano (algumas horas na fila).

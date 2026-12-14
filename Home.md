@@ -37,6 +37,7 @@ Links em cinza são notas que ainda não existem: a lista do que escrever depois
 - [[AsNoTracking e Change Tracker]]
 - [[Value Converter do EF Core]]
 - [[Serviço em segundo plano (BackgroundService)]]
+- [[Hospedar ASP.NET Core no IIS]]
 
 ### IA
 - [[Contexto para agentes de IA]]
@@ -45,6 +46,9 @@ Links em cinza são notas que ainda não existem: a lista do que escrever depois
 
 ## Decisões
 - [[2026-12-13 Preparar o banco do Termal como data warehouse]] ([[cetsp-indicadores-termal]])
+- [[2026-12-07 Exportar Excel no servidor e imagem e PDF no navegador]] ([[cetsp-indicadores-termal]])
+- [[2026-12-07 Calcular os limites do Gráfico diário na hora]] ([[cetsp-indicadores-termal]])
+- [[2026-12-03 Deploy do Termal no IIS da CET sem proxy]] ([[cetsp-indicadores-termal]])
 - [[2026-11-30 Simular o que o GC ainda não definiu]] ([[cet-medicao]])
 - [[2026-11-24 Buscar os dias anteriores por uma fila no banco]] ([[cetsp-indicadores-termal]])
 - [[2026-11-23 Copiar o domínio do Termal do framework]] ([[cetsp-indicadores-termal]])
