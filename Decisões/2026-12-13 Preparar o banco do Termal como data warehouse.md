@@ -54,6 +54,7 @@ Como ficaria:
   front é refeita. Não haverá dois endpoints para a mesma coisa.
 
 Material:
+- Roteiro para defender a proposta na conversa com a CET: [[2026-12-14 Defesa do modelo estrela]]
 - Doc com o estudo completo, tabelas e perguntas para a CET: https://claude.ai/artifact/SuYpqxxzvS2p3gfuCgyy7x
 - Board no Miro (arquitetura de hoje e prevista, execução do Worker, modelo estrela, exemplo CET x estrela):
   https://miro.com/app/board/uXjVEDIjHx4=/

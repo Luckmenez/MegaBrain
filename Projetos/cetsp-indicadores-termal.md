@@ -359,6 +359,7 @@ Termal vira o lado de leitura já em [[Modelo estrela (data warehouse)|modelo es
 `dw` e `app`, e tudo o que roda sozinho sai da API para um Worker. Detalhes e motivos em
 [[2026-12-13 Preparar o banco do Termal como data warehouse]].
 
+- Como defender a proposta na conversa com a CET: [[2026-12-14 Defesa do modelo estrela]]
 - Doc do estudo: https://claude.ai/artifact/SuYpqxxzvS2p3gfuCgyy7x
 - Board no Miro: https://miro.com/app/board/uXjVEDIjHx4=/ (1 arquitetura proposta, 2 uma execução do Worker,
   3 modelo estrela, 4 exemplo CET x estrela, 5 arquitetura de hoje, 6 arquitetura prevista)
