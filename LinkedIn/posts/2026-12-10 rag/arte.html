@@ -1,0 +1,243 @@
+<!doctype html>
+<!--
+  Autoria: Keylla (exceção pedida pelo Lucas: o rodapé leva o nome dela, não o dele).
+  RAG: a prova com consulta. Estilo caderno, diagonal antes/depois, ciclo de 10 s.
+  Gravar: node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/gravar.mjs "<pasta>/arte.html"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RAG: a prova com consulta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Bowlby+One&family=JetBrains+Mono:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #d9d4c7; }
+  body { display: flex; justify-content: center; }
+  svg { width: 1080px; height: 1350px; display: block; }
+  .hand { font-family: 'Architects Daughter', cursive; fill: #1E2A3A; }
+  .bold { stroke: #1E2A3A; stroke-width: 1.1; paint-order: stroke; }
+  .redb { fill: #E04F3A; stroke: #E04F3A; stroke-width: 1.1; paint-order: stroke; }
+  .blue { fill: #2B59C3; stroke: #2B59C3; stroke-width: 1.2; paint-order: stroke; }
+  .title { font-family: 'Bowlby One', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-variant-ligatures: none; }
+  .ink { stroke: #1E2A3A; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .sep { fill: none; stroke: #8A94A3; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 15; }
+  .arrow { fill: none; stroke: #E04F3A; stroke-width: 4.5; stroke-linecap: round; }
+  .mv { transform-box: view-box; transform-origin: 0 0; }
+  .cobre { transform-box: fill-box; transform-origin: 100% 50%; }
+
+  /* ciclo de 10 s: 1% = 0,1 s */
+  .fim      { animation: fim 10s linear infinite; }
+  .balao    { animation: balao 10s linear infinite; }
+  .cobre1   { animation: cobre1 10s linear infinite; }
+  .risco    { stroke-dasharray: 190; animation: risco 10s linear infinite; }
+  .inventou { animation: inventou 10s linear infinite; }
+  .gaveta   { animation: gaveta 10s ease-in-out infinite; }
+  .f1       { animation: f1 10s ease-in-out infinite; }
+  .f2       { animation: f2 10s ease-in-out infinite; }
+  .f12      { animation: f12 10s ease-in-out infinite; }
+  .p1 { animation: p1 10s linear infinite; } .p2 { animation: p2 10s linear infinite; }
+  .p3 { animation: p3 10s linear infinite; } .p4 { animation: p4 10s linear infinite; }
+  .p5 { animation: p5 10s linear infinite; }
+  .cobre2   { animation: cobre2 10s linear infinite; }
+  .fonte    { animation: fonte 10s linear infinite; }
+
+  @keyframes fim      { 0%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes balao    { 0% { opacity: 0; } 7%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes cobre1   { 0%, 10% { transform: scaleX(1); } 25%, 99% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  @keyframes risco    { 0%, 25% { stroke-dashoffset: 190; } 31%, 99% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 190; } }
+  @keyframes inventou { 0%, 30% { opacity: 0; } 34%, 100% { opacity: 1; } }
+  @keyframes gaveta   { 0%, 35% { transform: translate(0px, 0px); } 44%, 95% { transform: translate(60px, 0px); } 100% { transform: translate(0px, 0px); } }
+  /* fichas: saem da gaveta (≈ 300, 905) e vão para a coluna da mesa (x 465) */
+  @keyframes f1  { 0%, 44% { transform: translate(300px, 905px) scale(.5); opacity: 0; }
+                   45% { transform: translate(300px, 905px) scale(.5); opacity: 1; }
+                   51%, 100% { transform: translate(465px, 1085px) scale(1); opacity: 1; } }
+  @keyframes f2  { 0%, 50% { transform: translate(300px, 905px) scale(.5); opacity: 0; }
+                   51% { transform: translate(300px, 905px) scale(.5); opacity: 1; }
+                   57%, 100% { transform: translate(465px, 990px) scale(1); opacity: 1; } }
+  @keyframes f12 { 0%, 56% { transform: translate(300px, 905px) scale(.5); opacity: 0; }
+                   57% { transform: translate(300px, 905px) scale(.5); opacity: 1; }
+                   64% { transform: translate(472px, 900px) scale(1.06); opacity: 1; }
+                   67%, 100% { transform: translate(465px, 895px) scale(1); opacity: 1; } }
+  @keyframes p1 { 0%, 66% { opacity: 0; } 67%, 100% { opacity: 1; } }
+  @keyframes p2 { 0%, 68% { opacity: 0; } 69%, 100% { opacity: 1; } }
+  @keyframes p3 { 0%, 70% { opacity: 0; } 71%, 100% { opacity: 1; } }
+  @keyframes p4 { 0%, 72% { opacity: 0; } 73%, 100% { opacity: 1; } }
+  @keyframes p5 { 0%, 74% { opacity: 0; } 75%, 100% { opacity: 1; } }
+  @keyframes cobre2 { 0%, 76% { transform: scaleX(1); } 86%, 99% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  @keyframes fonte  { 0%, 86% { opacity: 0; } 89%, 100% { opacity: 1; } }
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.9 -0.35"/>
+    </filter>
+    <marker id="ah" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L9 6 L1 11" fill="none" stroke="#E04F3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- fichas (centro em 0,0) -->
+    <g id="fichaBase">
+      <rect x="-104" y="-40" width="208" height="80" rx="4" fill="#FFFDF6" class="ink" stroke-width="3" filter="url(#rough)"/>
+      <path d="M-96 -24 H96" stroke="#E04F3A" stroke-width="2.5"/>
+    </g>
+    <g id="fichaG"><use href="#fichaBase"/><text y="18" text-anchor="middle" class="hand bold" font-size="30">Garantia</text></g>
+    <g id="fichaF"><use href="#fichaBase"/><text y="18" text-anchor="middle" class="hand bold" font-size="30">Frete</text></g>
+    <g id="ficha12">
+      <rect x="-104" y="-40" width="208" height="80" rx="4" fill="#FFFDF6" class="ink" stroke-width="4" filter="url(#rough)"/>
+      <path d="M-96 -24 H96" stroke="#E04F3A" stroke-width="2.5"/>
+      <rect x="-92" y="-18" width="150" height="54" fill="#D9EE5B" opacity=".85" transform="rotate(-1)"/>
+      <text x="-84" y="4" class="hand bold" font-size="25">Trocas e</text>
+      <text x="-84" y="31" class="hand bold" font-size="25">devoluções</text>
+      <text x="96" y="16" text-anchor="end" class="mono" font-size="24" fill="#E04F3A">#12</text>
+    </g>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#F3EEE2"/>
+  <rect width="1080" height="1350" filter="url(#grain)" opacity=".55"/>
+
+  <!-- título -->
+  <g class="title">
+    <text x="67" y="172" font-size="120" fill="#2B59C3" stroke="#1E2A3A" stroke-width="8" stroke-linejoin="round" paint-order="stroke">RAG:</text>
+    <text x="60" y="165" font-size="120" fill="#FFFFFF" stroke="#1E2A3A" stroke-width="8" stroke-linejoin="round" paint-order="stroke">RAG:</text>
+    <text x="420" y="104" font-size="52" fill="#1E2A3A">A PROVA</text>
+    <text x="420" y="164" font-size="52" fill="#1E2A3A">COM CONSULTA</text>
+  </g>
+  <text x="64" y="226" class="hand" font-size="36">o modelo não estudou a sua apostila</text>
+
+  <!-- 1. a pergunta (vale para as duas metades) -->
+  <g class="balao">
+    <path d="M 175 258 H 905 Q 925 258 925 278 V 318 Q 925 338 905 338 H 580 L 548 370 L 552 338 H 175 Q 155 338 155 318 V 278 Q 155 258 175 258 Z"
+          fill="#FFFFFF" class="ink" filter="url(#rough)"/>
+    <text x="540" y="309" text-anchor="middle" class="hand bold" font-size="36">Qual o prazo para devolver um produto?</text>
+  </g>
+  <circle cx="122" cy="298" r="22" fill="none" stroke="#E04F3A" stroke-width="3.5"/>
+  <text x="122" y="307" text-anchor="middle" class="mono" font-size="26" fill="#E04F3A">1</text>
+
+  <!-- diagonal -->
+  <path class="sep" d="M 40 772 L 1040 572"/>
+
+  <!-- ===== SEM RAG ===== -->
+  <rect x="60" y="392" width="166" height="48" rx="6" fill="#1E2A3A"/>
+  <text x="143" y="426" text-anchor="middle" class="title" font-size="26" fill="#FFFFFF">SEM RAG</text>
+  <text x="242" y="426" class="hand" font-size="32">prova sem consulta</text>
+
+  <!-- aluno -->
+  <g filter="url(#rough)">
+    <path d="M 92 608 Q 90 540 130 532 Q 170 540 172 608" fill="#C9D6EA" class="ink"/>
+    <circle cx="130" cy="498" r="34" fill="#FFFDF6" class="ink"/>
+    <path d="M 98 486 Q 110 458 140 462 Q 160 462 164 488" fill="none" class="ink" stroke-width="7"/>
+    <path d="M 160 560 Q 200 585 236 592" fill="none" class="ink" stroke-width="7"/>
+    <path d="M 60 612 H 490" class="ink" stroke-width="6"/>
+    <path d="M 90 612 V 680 M 460 612 V 676" class="ink" stroke-width="5"/>
+  </g>
+  <!-- prova -->
+  <g transform="rotate(-3 340 535)">
+    <rect x="218" y="468" width="252" height="136" fill="#FFFFFF" class="ink" stroke-width="3" filter="url(#rough)"/>
+    <path d="M 232 500 H 456 M 232 548 H 456" stroke="#B9C4D6" stroke-width="2"/>
+    <text x="232" y="540" class="hand bold" font-size="32">R:</text>
+    <text x="276" y="542" class="hand blue" font-size="46">30 dias!</text>
+    <rect class="cobre cobre1" x="272" y="500" width="190" height="56" fill="#FFFFFF"/>
+    <path class="risco" d="M 270 526 C 320 520, 380 516, 452 512" fill="none" stroke="#E04F3A" stroke-width="6" stroke-linecap="round"/>
+    <g class="inventou"><text x="300" y="590" class="hand redb" font-size="30">era 7 dias</text></g>
+  </g>
+  <g class="inventou">
+    <text x="196" y="676" class="hand redb" font-size="34" transform="rotate(-4 196 676)">inventou!</text>
+  </g>
+  <!-- notas da metade de cima -->
+  <text x="560" y="478" class="hand redb" font-size="36" transform="rotate(-3 560 478)">responde com confiança…</text>
+  <text x="620" y="522" class="hand redb" font-size="36" transform="rotate(-3 620 522)">…e inventa</text>
+  <text x="520" y="568" class="hand" font-size="28" transform="rotate(-3 520 568)">sabe muita coisa, mas não leu</text>
+  <text x="545" y="600" class="hand" font-size="28" transform="rotate(-3 545 600)">os <tspan class="bold">seus</tspan> documentos</text>
+
+  <!-- ===== COM RAG ===== -->
+  <rect x="60" y="778" width="166" height="48" rx="6" fill="#2B59C3"/>
+  <text x="143" y="812" text-anchor="middle" class="title" font-size="26" fill="#FFFFFF">COM RAG</text>
+  <text x="242" y="812" class="hand" font-size="32">prova com consulta</text>
+
+  <!-- fichário: a gaveta de cima desliza -->
+  <rect x="66" y="880" width="240" height="236" rx="6" fill="#E3D3B0" class="ink" filter="url(#rough)"/>
+  <rect x="80" y="1010" width="212" height="94" rx="4" fill="#EFE2C4" class="ink" stroke-width="3"/>
+  <rect x="160" y="1046" width="52" height="16" rx="6" fill="#1E2A3A"/>
+  <g class="mv gaveta">
+    <g filter="url(#rough)">
+      <rect x="96" y="866" width="18" height="34" fill="#FFFDF6" class="ink" stroke-width="2.5"/>
+      <rect x="126" y="858" width="18" height="42" fill="#D9EE5B" class="ink" stroke-width="2.5"/>
+      <rect x="156" y="868" width="18" height="32" fill="#FFFDF6" class="ink" stroke-width="2.5"/>
+      <rect x="186" y="862" width="18" height="38" fill="#FFFDF6" class="ink" stroke-width="2.5"/>
+      <rect x="216" y="870" width="18" height="30" fill="#FFFDF6" class="ink" stroke-width="2.5"/>
+      <rect x="246" y="864" width="18" height="36" fill="#FFFDF6" class="ink" stroke-width="2.5"/>
+      <rect x="80" y="896" width="212" height="100" rx="4" fill="#EFE2C4" class="ink" stroke-width="3"/>
+    </g>
+    <rect x="160" y="934" width="52" height="16" rx="6" fill="#1E2A3A"/>
+  </g>
+  <text x="66" y="1150" class="hand" font-size="26">fichas guardadas</text>
+  <text x="66" y="1184" class="hand" font-size="26">pelo significado:</text>
+  <text x="66" y="1222" class="mono" font-size="26" fill="#2B59C3">embedding</text>
+
+  <!-- 2. busca -->
+  <text x="346" y="852" class="hand redb" font-size="25" transform="rotate(-2 346 852)">2 · busca as parecidas</text>
+
+  <!-- mesa com as fichas -->
+  <path d="M 350 1138 H 580" class="ink" stroke-width="6" filter="url(#rough)"/>
+  <g class="fim">
+    <use href="#fichaG" class="mv f1"/>
+    <use href="#fichaF" class="mv f2"/>
+    <use href="#ficha12" class="mv f12"/>
+  </g>
+  <text x="345" y="1176" class="hand" font-size="24">ficha errada na mesa</text>
+  <text x="345" y="1206" class="hand" font-size="24">= resposta errada</text>
+
+  <!-- 3. o prompt -->
+  <path class="arrow" d="M 574 905 C 588 896, 598 890, 612 886" marker-end="url(#ah)"/>
+  <rect x="620" y="672" width="420" height="276" rx="6" fill="#FFFFFF" class="ink" filter="url(#rough)"/>
+  <path d="M 830 662 v 26" stroke="#8A94A3" stroke-width="8" stroke-linecap="round"/>
+  <text x="638" y="712" class="hand redb" font-size="27">3 · o que vai para o modelo</text>
+  <path d="M 634 728 H 1026" stroke="#B9C4D6" stroke-width="2.5"/>
+  <g class="fim mono" font-size="25" fill="#1E2A3A">
+    <text class="p1" x="638" y="768">Responda só com as fichas:</text>
+    <g class="p2"><rect x="634" y="783" width="168" height="34" fill="#D9EE5B" opacity=".85"/>
+      <text x="638" y="808"><tspan fill="#E04F3A">[ficha 12]</tspan> Devolução em</text></g>
+    <text class="p3" x="638" y="846">até 7 dias corridos…</text>
+    <text class="p4" x="638" y="898"><tspan fill="#2B59C3">Pergunta:</tspan> qual o prazo</text>
+    <text class="p5" x="638" y="932">para devolver?</text>
+  </g>
+
+  <!-- 4. a resposta -->
+  <path class="arrow" d="M 830 954 C 826 968, 826 978, 822 992" marker-end="url(#ah)"/>
+  <rect x="620" y="1000" width="420" height="132" rx="6" fill="#FFFFFF" class="ink" filter="url(#rough)"/>
+  <text x="638" y="1060" class="hand bold" font-size="32">R:</text>
+  <text x="680" y="1062" class="hand blue" font-size="42">7 dias corridos</text>
+  <rect class="cobre cobre2" x="676" y="1018" width="356" height="58" fill="#FFFFFF"/>
+  <g class="fonte fim">
+    <rect x="638" y="1080" width="246" height="38" rx="4" fill="#D9EE5B" class="ink" stroke-width="2.5"/>
+    <text x="652" y="1108" class="mono" font-size="25" fill="#1E2A3A">fonte: ficha 12</text>
+    <text x="900" y="1110" class="hand redb" font-size="27">4 · cita</text>
+  </g>
+
+  <!-- a ideia principal -->
+  <text x="622" y="1190" class="hand redb" font-size="27" transform="rotate(-2 622 1190)">o modelo não aprendeu nada novo:</text>
+  <text x="652" y="1230" class="hand redb" font-size="27" transform="rotate(-2 652 1230)">só leu o que estava na mesa</text>
+
+  <!-- rodapé -->
+  <rect x="0" y="1262" width="1080" height="88" fill="#1E2A3A"/>
+  <text x="48" y="1318" class="title" font-size="32" fill="#FFFFFF">Keylla</text>
+  <path d="M 196 1282 L 196 1330" stroke="#8A94A3" stroke-width="3" stroke-linecap="round"/>
+  <text x="220" y="1316" class="hand" font-size="28" style="fill:#D9EE5B">#RAG #IA #LLM</text>
+</svg>
+<script>
+  window.loopMs = 10000;
+  window.setFrame = (ms) => {
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; }
+  };
+</script>
+</body>
+</html>

@@ -29,6 +29,8 @@ o mesmo **estilo** do último post do mesmo formato. Cada formato tem os seus es
 | 2026-11-27 | [[LinkedIn/posts/2026-11-27 cqrs/post\|CQRS]] | animação | quadro do detetive: fichas, barbantes (JOIN) e ficha-resumo | post-its | 2 colunas (sem × com) + contadores + ficha de definição | vermelho do barbante + amarelo dos post-its | rascunho |
 | 2026-12-01 | [[LinkedIn/posts/2026-12-01 ef-core-mitos/post\|EF Core: 5 mitos e verdades]] | carrossel (8 slides) | sem metáfora (carimbos MITO/VERDADE) | brutalista | capa + 5 cards de mito/verdade com código + resumo + pergunta | amarelo + preto + vermelho do carimbo | pronto |
 | 2026-12-05 | [[LinkedIn/posts/2026-12-05 n-mais-1/post\|Problema N+1]] | animação | caminhão do depósito (1 viagem = 1 query) | isométrico | 2 faixas (sem × com) + contadores + código + post-it do gancho | laranja + verde-menta | pronto |
+| 2026-12-07 | [[LinkedIn/posts/2026-12-07 read-model/post\|Read model (carrossel)]] | carrossel (9 páginas) | painel de embarque do aeroporto | pôster retrô | carrossel de 9 páginas | preto + amarelo de painel | rascunho |
+| 2026-12-10 | [[LinkedIn/posts/2026-12-10 rag/post\|RAG]] (autoria: Keylla, caso único) | animação | prova com consulta (fichário e fichas na mesa) | caderno | diagonal sem × com + folha de prompt | azul-caneta + marca-texto verde-limão | rascunho |
 
 ## Ideias de tema
 - async/await: o garçom que atende outras mesas enquanto a cozinha prepara

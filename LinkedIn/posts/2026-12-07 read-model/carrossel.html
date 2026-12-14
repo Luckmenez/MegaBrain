@@ -1,0 +1,398 @@
+<!doctype html>
+<!--
+  Carrossel do LinkedIn (PDF, 9 páginas de 1080x1350): read model.
+  Estilo pôster retrô: creme + preto + amarelo de painel, impressão desalinhada.
+  Exportar: node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/carrossel.mjs "<pasta>/carrossel.html"
+  As páginas são montadas pelo script abaixo (funções de desenho + uma função por página).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O pedido já pronto pra tela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #cfc6b3; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
+  svg.slide { width: 1080px; height: 1350px; display: block; flex: none; }
+  .anton { font-family: 'Anton', sans-serif; }
+  .bowlby { font-family: 'Bowlby One', sans-serif; }
+  .mao { font-family: 'Kalam', cursive; font-weight: 700; }
+  .mao4 { font-family: 'Kalam', cursive; font-weight: 400; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
+  .flapt { font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+  .seta { fill: none; stroke: #E04F3A; stroke-width: 4.5; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<script>
+const INK = '#1B1A17', CREME = '#F2EADA', AMAR = '#F5BE2E', RED = '#E04F3A', PAPEL = '#FBF6EA', TILE = '#2F2D29';
+const TOTAL = 9;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ---------- funções de desenho ----------
+const txt = (x, y, s, cls, size, fill = INK, extra = '') =>
+  `<text x="${x}" y="${y}" class="${cls}" font-size="${size}" fill="${fill}" ${extra}>${esc(s)}</text>`;
+
+// título com a camada amarela desalinhada (risografia)
+function titulo(x, y, linhas, size, gap, anchor = 'start', sombra = AMAR) {
+  return linhas.map((l, i) => {
+    const yy = y + i * gap;
+    return `<g class="anton" font-size="${size}" text-anchor="${anchor}">
+      <text x="${x + 7}" y="${yy + 7}" fill="${sombra}">${esc(l)}</text>
+      <text x="${x}" y="${yy}" fill="${INK}">${esc(l)}</text></g>`;
+  }).join('');
+}
+
+// anotação à mão em vermelho (várias linhas)
+function nota(x, y, linhas, size = 38, rot = -3, fill = RED, anchor = 'start') {
+  const ls = Array.isArray(linhas) ? linhas : [linhas];
+  return `<g transform="rotate(${rot} ${x} ${y})">` + ls.map((l, i) =>
+    txt(x, y + i * size * 1.12, l, 'mao', size, fill, `text-anchor="${anchor}"`)).join('') + '</g>';
+}
+const seta = (d) => `<path class="seta" d="${d}" marker-end="url(#ah)" filter="url(#rough)"/>`;
+
+// caixa com o preenchimento deslocado (risografia) e contorno tremido
+function caixa(x, y, w, h, fill = AMAR, contorno = INK, fundo = 'none', rx = 10) {
+  return `<rect x="${x + 9}" y="${y + 9}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fundo}" stroke="${contorno}" stroke-width="5" filter="url(#rough)"/>`;
+}
+
+// cilindro de banco de dados
+function cilindro(cx, y, w, h, fill = AMAR) {
+  const rx = w / 2, ry = w * 0.13, x = cx - rx;
+  const corpo = (dx) => `M${x + dx} ${y + dx} L${x + dx} ${y + h + dx} A${rx} ${ry} 0 0 0 ${x + w + dx} ${y + h + dx} L${x + w + dx} ${y + dx} A${rx} ${ry} 0 0 1 ${x + dx} ${y + dx} Z`;
+  return `<path d="${corpo(9)}" fill="${fill}"/>
+    <g filter="url(#rough)" fill="none" stroke="${INK}" stroke-width="5">
+      <path d="${corpo(0)}" fill="${PAPEL}"/>
+      <ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${PAPEL}"/>
+      <path d="M${x} ${y + h * 0.22} A${rx} ${ry} 0 0 0 ${x + w} ${y + h * 0.22}" stroke-width="3.5"/>
+    </g>`;
+}
+
+// tabela pequena (cabeçalho preto + linhas)
+function tabela(x, y, w, h, nome, size = 28, linhas = 3) {
+  let s = caixa(x, y, w, h, AMAR, INK, PAPEL, 6);
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${size + 26}" rx="6" fill="${INK}"/>`;
+  s += txt(x + w / 2, y + size + 6, nome, 'mono', size, CREME, 'text-anchor="middle"');
+  const top = y + size + 26, passo = (h - (size + 26)) / (linhas + 1);
+  for (let i = 1; i <= linhas; i++)
+    s += `<line x1="${x + 22}" x2="${x + w - 22 - (i % 2) * 40}" y1="${top + i * passo}" y2="${top + i * passo}" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${i === 1 ? '0' : '0 12'}" opacity=".55"/>`;
+  return s;
+}
+
+// plaquinhas do painel (split-flap). '~' = plaquinha virando
+function flaps(x, y, texto, passo, h, fs, cor = AMAR) {
+  let s = '';
+  [...texto].forEach((c, i) => {
+    const tx = x + i * passo, w = passo - 5;
+    s += `<rect x="${tx}" y="${y}" width="${w}" height="${h}" rx="4" fill="${TILE}"/>`;
+    if (c === '~') {
+      s += `<path d="M${tx + 2} ${y + h / 2} L${tx + w - 2} ${y + h / 2} L${tx + w - 6} ${y + h * 0.08} L${tx + 6} ${y + h * 0.08} Z" fill="#55514A"/>
+            <path d="M${tx + 6} ${y + h * 0.08} L${tx + w - 6} ${y + h * 0.08}" stroke="${cor}" stroke-width="3" opacity=".7"/>`;
+    } else if (c !== ' ') {
+      s += txt(tx + w / 2, y + h / 2 + fs * 0.36, c, 'flapt', fs, cor, 'text-anchor="middle"');
+    }
+    s += `<line x1="${tx}" x2="${tx + w}" y1="${y + h / 2}" y2="${y + h / 2}" stroke="#0d0d0c" stroke-width="2.5"/>`;
+  });
+  return s;
+}
+function painel(x, y, w, h) {
+  return `<rect x="${x + 10}" y="${y + 10}" width="${w}" height="${h}" rx="18" fill="${AMAR}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${INK}" stroke="${INK}" stroke-width="5" filter="url(#rough)"/>`;
+}
+
+// pessoa em silhueta chapada, olhando para cima
+function pessoa(cx, base, cor = INK, mala = false) {
+  return `<g filter="url(#rough)">
+    <circle cx="${cx + 7}" cy="${base - 272 + 7}" r="30" fill="${AMAR}"/>
+    <rect x="${cx - 42 + 7}" y="${base - 230 + 7}" width="84" height="150" rx="34" fill="${AMAR}"/>
+    <circle cx="${cx}" cy="${base - 272}" r="30" fill="${cor}"/>
+    <rect x="${cx - 42}" y="${base - 230}" width="84" height="150" rx="34" fill="${cor}"/>
+    <rect x="${cx - 32}" y="${base - 100}" width="24" height="100" rx="10" fill="${cor}"/>
+    <rect x="${cx + 8}" y="${base - 100}" width="24" height="100" rx="10" fill="${cor}"/>
+    ${mala ? `<rect x="${cx + 52}" y="${base - 92}" width="62" height="88" rx="10" fill="${RED}" stroke="${INK}" stroke-width="4"/>
+      <path d="M${cx + 70} ${base - 92} v-16 h26 v16" fill="none" stroke="${INK}" stroke-width="4"/>` : ''}
+  </g>`;
+}
+
+function envelope(x, y, w, h, rotulo, fs = 24) {
+  return `<g filter="url(#rough)"><rect x="${x + 6}" y="${y + 6}" width="${w}" height="${h}" fill="${AMAR}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAPEL}" stroke="${INK}" stroke-width="4"/>
+    <path d="M${x} ${y} L${x + w / 2} ${y + h * 0.45} L${x + w} ${y}" fill="none" stroke="${INK}" stroke-width="4"/></g>
+    ${txt(x + w / 2, y + h - 14, rotulo, 'mono', fs, INK, 'text-anchor="middle"')}`;
+}
+
+function pagina(n, corpo) {
+  return `<svg class="slide" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1080" height="1350" fill="${CREME}"/>
+    <rect width="1080" height="1350" filter="url(#grain)" opacity=".5"/>
+    ${corpo}
+    <rect x="0" y="1262" width="1080" height="88" fill="${INK}"/>
+    <text x="48" y="1318" class="bowlby" font-size="32" fill="#FFFFFF">Lucas Menezes</text>
+    <path d="M378 1282 L378 1330" stroke="#8A8577" stroke-width="3" stroke-linecap="round"/>
+    <text x="402" y="1316" class="mao" font-size="28" fill="${AMAR}">#ReadModel #CQRS #dotnet</text>
+    <text x="1032" y="1316" class="mono" font-size="26" fill="${CREME}" text-anchor="end">${n}/${TOTAL}</text>
+  </svg>`;
+}
+
+// ---------- páginas ----------
+const paginas = [];
+
+// 1. capa
+paginas.push(pagina(1, `
+  <rect x="70" y="72" width="250" height="58" fill="${INK}"/>
+  ${txt(195, 113, 'READ MODEL', 'mono', 32, AMAR, 'text-anchor="middle" letter-spacing="2"')}
+  ${nota(640, 112, 'continuação do post do N+1', 34, -3)}
+  ${titulo(70, 285, ['O PEDIDO', 'JÁ PRONTO', 'PRA TELA'], 156, 190)}
+  ${txt(76, 725, 'um banco só para a leitura', 'mao4', 50, INK)}
+  ${painel(70, 765, 940, 375)}
+  ${txt(112, 815, 'PEDIDO', 'mono', 24, '#B9B2A2')}
+  ${txt(112 + 3 * 45, 815, 'CLIENTE', 'mono', 24, '#B9B2A2')}
+  ${txt(112 + 10 * 45, 815, 'STATUS', 'mono', 24, '#B9B2A2')}
+  ${flaps(110, 840, '#1 ANA    ENTREGUE', 45, 78, 46)}
+  ${flaps(110, 935, '#2 BRUNO  A CAMINHO', 45, 78, 46)}
+  ${flaps(110, 1030, '#3 CARLA  SEPARANDO', 45, 78, 46)}
+  ${nota(80, 1205, 'lido dez mil vezes por dia', 38, -2)}
+  ${seta('M 560 1168 C 590 1160, 610 1150, 625 1140')}
+  ${txt(1010, 1215, 'deslize →', 'mao', 40, INK, 'text-anchor="end"')}
+`));
+
+// 2. o problema
+paginas.push(pagina(2, `
+  ${titulo(70, 200, ['TODA VEZ QUE', 'A TELA ABRE…'], 124, 128)}
+  ${tabela(80, 390, 330, 210, 'Pedidos')}
+  ${tabela(670, 390, 330, 210, 'Clientes')}
+  ${tabela(80, 720, 330, 210, 'Itens')}
+  ${tabela(670, 720, 330, 210, 'Produtos')}
+  <g stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none" filter="url(#rough)">
+    <path d="M 420 495 L 660 495"/><path d="M 245 610 L 245 710"/><path d="M 420 825 L 660 825"/>
+  </g>
+  ${[[540, 495], [245, 660], [540, 825]].map(([x, y]) =>
+    `<rect x="${x - 58}" y="${y - 26}" width="116" height="52" rx="6" fill="${AMAR}" stroke="${INK}" stroke-width="4"/>` +
+    txt(x, y + 11, 'JOIN', 'mono', 30, INK, 'text-anchor="middle"')).join('')}
+  ${titulo(80, 1100, ['×10.000'], 130, 0)}
+  ${txt(90, 1170, 'aberturas por dia', 'mao4', 40, INK)}
+  ${nota(560, 1040, ['mesmo com JOIN,', 'monta tudo de novo,', 'toda vez'], 44, -3)}
+`));
+
+// 3. a metáfora
+paginas.push(pagina(3, `
+  ${titulo(70, 172, ['NINGUÉM LIGA PRA', 'COMPANHIA AÉREA'], 104, 124)}
+  ${painel(70, 345, 940, 330)}
+  ${txt(108, 395, 'VOO', 'mono', 24, '#B9B2A2')}
+  ${txt(108 + 6 * 33, 395, 'DESTINO', 'mono', 24, '#B9B2A2')}
+  ${txt(108 + 14 * 33, 395, 'PORTÃO', 'mono', 24, '#B9B2A2')}
+  ${txt(108 + 17 * 33, 395, 'STATUS', 'mono', 24, '#B9B2A2')}
+  ${flaps(106, 415, 'AZ412 RECIFE  12 EMBARQUE', 33, 70, 38)}
+  ${flaps(106, 500, 'LA309 LISBOA  07 ATRASADO', 33, 70, 38)}
+  ${flaps(106, 585, 'G3118 NATAL   03 NO HORÁRIO', 33, 70, 38)}
+  <g filter="url(#rough)">
+    ${[[90, 'voos'], [215, 'portões'], [340, 'cias']].map(([x, l]) => `
+      <rect x="${x + 7}" y="${980 + 7}" width="100" height="150" fill="${AMAR}"/>
+      <rect x="${x}" y="980" width="100" height="150" fill="${PAPEL}" stroke="${INK}" stroke-width="4"/>
+      <path d="M${x + 20} 1010 h20 M${x + 60} 1010 h20 M${x + 20} 1045 h20 M${x + 60} 1045 h20 M${x + 20} 1080 h20 M${x + 60} 1080 h20" stroke="${INK}" stroke-width="8"/>`).join('')}
+  </g>
+  ${[[140, 'voos'], [265, 'portões'], [390, 'cias']].map(([x, l]) => txt(x, 1168, l, 'mono', 26, INK, 'text-anchor="middle"')).join('')}
+  <path d="M 140 965 C 130 860, 170 770, 200 700" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <path d="M 186 712 L 202 692 L 214 716" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  ${nota(230, 830, ['alguém atualiza', 'o painel uma vez'], 36, -3, INK)}
+  ${pessoa(640, 1225)}
+  ${pessoa(790, 1225, INK, true)}
+  ${pessoa(940, 1225)}
+  <g stroke="${RED}" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round">
+    <path d="M 650 925 L 630 800"/><path d="M 800 925 L 795 800"/><path d="M 950 925 L 955 800"/>
+  </g>
+  ${nota(560, 765, 'todo mundo só olha o painel', 36, -2)}
+`));
+
+// 4. dois bancos, dois papéis
+const json = ['{', '  "pedido": 1,', '  "cliente": "Ana",', '  "itens": 2,', '  "status": "ENTREGUE",', '  "total": 120', '}'];
+paginas.push(pagina(4, `
+  ${titulo(70, 180, ['DOIS BANCOS,', 'DOIS PAPÉIS'], 116, 136)}
+  <rect x="70" y="350" width="230" height="64" fill="${INK}"/>
+  ${txt(185, 398, 'ESCRITA', 'anton', 46, AMAR, 'text-anchor="middle"')}
+  <rect x="610" y="350" width="230" height="64" fill="${INK}"/>
+  ${txt(725, 398, 'LEITURA', 'anton', 46, AMAR, 'text-anchor="middle"')}
+  ${cilindro(270, 480, 280, 170)}
+  ${txt(270, 625, 'SQL', 'anton', 64, INK, 'text-anchor="middle"')}
+  ${cilindro(815, 480, 300, 170)}
+  ${txt(815, 585, 'ex.:', 'mao4', 32, INK, 'text-anchor="middle"')}
+  ${txt(815, 638, 'MongoDB', 'anton', 58, INK, 'text-anchor="middle"')}
+  ${tabela(60, 720, 190, 150, 'Pedido', 26, 2)}
+  ${tabela(290, 720, 190, 150, 'Cliente', 26, 2)}
+  ${tabela(175, 905, 190, 150, 'Item', 26, 2)}
+  <g stroke="${INK}" stroke-width="4" fill="none" stroke-dasharray="0 10" stroke-linecap="round">
+    <path d="M 250 795 L 290 795"/><path d="M 155 870 L 215 905"/><path d="M 385 870 L 330 905"/>
+  </g>
+  ${txt(70, 1115, 'cada dado num lugar só', 'mao', 36, INK)}
+  <path d="M 498 800 L 575 800" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>
+  <path d="M 560 772 L 596 800 L 560 828" fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" filter="url(#rough)"/>
+  ${caixa(615, 705, 405, 345, AMAR, INK, PAPEL, 4)}
+  ${json.map((l, i) => txt(640, 760 + i * 43, l, 'mono', 26, INK, 'xml:space="preserve"')).join('')}
+  ${nota(615, 1110, ['um documento =', 'uma linha da tela', 'busca sem JOIN'], 36, -2)}
+`));
+
+// 5. a fonte da verdade
+paginas.push(pagina(5, `
+  <rect x="62" y="520" width="640" height="150" fill="${AMAR}" transform="rotate(-1.5 380 595)"/>
+  ${titulo(70, 260, ['A VERDADE', 'MORA NA', 'ESCRITA'], 190, 185, 'start', RED)}
+  <path d="M 150 800 L 175 740 L 210 785 L 240 730 L 270 785 L 305 740 L 330 800 Z" fill="${AMAR}" stroke="${INK}" stroke-width="5" stroke-linejoin="round" filter="url(#rough)"/>
+  ${cilindro(240, 830, 270, 190)}
+  ${txt(240, 995, 'SQL', 'anton', 64, INK, 'text-anchor="middle"')}
+  ${txt(240, 1110, 'fonte da verdade', 'mao', 38, INK, 'text-anchor="middle"')}
+  <path d="M 410 930 L 540 930" stroke="${INK}" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round"/>
+  <path d="M 520 910 L 548 930 L 520 950" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  ${painel(575, 780, 430, 290)}
+  ${flaps(608, 815, '        ', 46, 66, 40)}
+  ${flaps(608, 893, '        ', 46, 66, 40)}
+  ${flaps(608, 971, '        ', 46, 66, 40)}
+  <g transform="rotate(-11 790 925)">
+    <rect x="610" y="868" width="360" height="104" rx="8" fill="none" stroke="${RED}" stroke-width="8" filter="url(#rough)"/>
+    ${txt(790, 950, 'RECONSTRÓI', 'anton', 60, RED, 'text-anchor="middle"')}
+  </g>
+  ${nota(420, 1150, ['o de leitura é só cópia:', 'se quebrar, refaz a partir da escrita'], 34, -2)}
+`));
+
+// 6. quando algo muda (outbox)
+paginas.push(pagina(6, `
+  ${titulo(70, 160, ['QUANDO ALGO MUDA'], 112, 0)}
+  ${txt(72, 228, 'cliente "Ana" → "Ana Souza"', 'mono', 32, INK)}
+  ${caixa(60, 270, 540, 420, AMAR, INK, PAPEL, 12)}
+  ${txt(90, 325, 'BANCO DE ESCRITA (SQL)', 'anton', 40, INK)}
+  ${caixa(90, 355, 480, 135, '#E3D9C3', INK, '#FFFDF7', 6)}
+  ${txt(115, 398, 'Clientes', 'mono', 28, INK)}
+  <rect x="112" y="420" width="250" height="50" fill="${AMAR}"/>
+  ${txt(125, 457, 'Ana Souza', 'mono', 32, INK)}
+  ${caixa(90, 520, 480, 145, '#E3D9C3', INK, '#FFFDF7', 6)}
+  ${txt(115, 563, 'Outbox', 'mono', 28, INK)}
+  ${envelope(200, 575, 340, 78, 'ClienteRenomeado', 26)}
+  <path d="M 625 360 C 650 360, 640 505, 660 510 C 640 515, 650 660, 625 660" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" filter="url(#rough)"/>
+  ${nota(680, 430, ['mudança + envelope', 'na mesma transação:', 'salvos juntos ou', 'nenhum dos dois'], 36, -2)}
+  <g filter="url(#rough)">
+    <circle cx="${150 + 6}" cy="${775 + 6}" r="28" fill="${AMAR}"/>
+    <circle cx="150" cy="775" r="28" fill="${INK}"/>
+    <path d="M 116 762 Q 150 728 184 762 L 196 766 L 116 766 Z" fill="${RED}" stroke="${INK}" stroke-width="3"/>
+    <rect x="110" y="812" width="80" height="110" rx="30" fill="${INK}"/>
+    <rect x="160" y="830" width="66" height="54" rx="6" fill="${RED}" stroke="${INK}" stroke-width="4"/>
+    <path d="M 120 812 L 215 830" stroke="${INK}" stroke-width="6"/>
+  </g>
+  ${txt(260, 790, 'processo de fundo', 'mao', 36, INK)}
+  ${txt(260, 832, 'lê o outbox e entrega', 'mao', 36, INK)}
+  ${nota(660, 800, 'tenta até entregar', 38, -3)}
+  ${seta('M 920 820 C 960 850, 960 880, 930 905')}
+  ${painel(60, 930, 960, 300)}
+  ${txt(96, 975, 'BANCO DE LEITURA', 'mono', 26, AMAR)}
+  ${txt(96, 1043, 'antes', 'mao', 34, '#B9B2A2')}
+  ${txt(96, 1121, 'virando', 'mao', 34, '#B9B2A2')}
+  ${txt(96, 1199, 'depois', 'mao', 34, '#B9B2A2')}
+  ${flaps(290, 1000, 'ANA      ', 62, 66, 44)}
+  ${flaps(290, 1078, 'ANA S~~~~', 62, 66, 44)}
+  ${flaps(290, 1156, 'ANA SOUZA', 62, 66, 44)}
+`));
+
+// 7. o preço
+function postit(x, y, w, h, rot, cor, tit, linhas, extra = '') {
+  return `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
+    <rect x="${x + 10}" y="${y + 12}" width="${w}" height="${h}" fill="#000" opacity=".15"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cor}" stroke="${INK}" stroke-width="3" filter="url(#rough)"/>
+    <circle cx="${x + w / 2}" cy="${y + 22}" r="13" fill="${RED}" stroke="${INK}" stroke-width="3"/>
+    ${txt(x + 36, y + 96, tit, 'anton', 54, INK)}
+    ${linhas.map((l, i) => txt(x + 36, y + 152 + i * 42, l, 'mao4', 36, INK)).join('')}
+    ${extra}
+  </g>`;
+}
+paginas.push(pagina(7, `
+  ${titulo(70, 215, ['O PREÇO'], 160, 0)}
+  ${nota(640, 120, 'nada é de graça', 44, -4, INK)}
+  ${postit(70, 290, 640, 270, -2, AMAR, 'DADO DUPLICADO', ['"Ana" copiada em 300 documentos.', 'Trocou o nome? São 300 updates.'])}
+  ${postit(370, 600, 640, 290, 2, PAPEL, 'DEFASAGEM', ['Por alguns segundos, a tela', 'ainda mostra o nome antigo.'],
+    txt(406, 600 + 250, 'consistência eventual', 'mono', 28, RED))}
+  ${postit(80, 930, 640, 270, -1.5, '#F3B3A5', 'MAIS PEÇAS', ['Dois bancos, um outbox e um processo', 'de fundo para manter e monitorar.'])}
+  <g filter="url(#rough)">
+    ${[0, 1, 2, 3].map((i) => `<rect x="${790 + i * 14}" y="${330 + i * 14}" width="150" height="190" fill="${PAPEL}" stroke="${INK}" stroke-width="4"/>`).join('')}
+  </g>
+  ${txt(907, 470, '×300', 'anton', 64, RED, 'text-anchor="middle"')}
+  ${nota(770, 1110, ['vale a pena?', 'próxima →'], 40, -4)}
+`));
+
+// 8. vale ou não vale
+const check = (x, y) => `<path d="M${x} ${y} l12 14 l24 -30" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+const xis = (x, y) => `<path d="M${x} ${y - 14} l26 26 M${x + 26} ${y - 14} l-26 26" fill="none" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>`;
+function itens(x, y, lista, marca) {
+  let yy = y, s = '';
+  for (const it of lista) {
+    const ls = Array.isArray(it) ? it : [it];
+    s += marca(x, yy - 6);
+    ls.forEach((l, i) => { s += txt(x + 52, yy + i * 44, l, 'mao4', 38, INK); });
+    yy += ls.length * 44 + 44;
+  }
+  return s;
+}
+paginas.push(pagina(8, `
+  ${titulo(70, 185, ['VALE OU', 'NÃO VALE?'], 132, 150)}
+  ${caixa(60, 400, 465, 700, AMAR, INK, PAPEL, 10)}
+  <rect x="60" y="400" width="465" height="100" rx="10" fill="${AMAR}" stroke="${INK}" stroke-width="5"/>
+  ${txt(292, 474, 'VALE', 'anton', 64, INK, 'text-anchor="middle"')}
+  ${itens(95, 580, ['listagens e painéis', 'busca com filtros', 'relatórios', ['tela lida muito mais', 'do que alterada']], check)}
+  ${caixa(555, 400, 465, 700, RED, INK, PAPEL, 10)}
+  <rect x="555" y="400" width="465" height="100" rx="10" fill="${INK}" stroke="${INK}" stroke-width="5"/>
+  ${txt(787, 474, 'NÃO VALE', 'anton', 64, AMAR, 'text-anchor="middle"')}
+  ${itens(590, 580, [['saldo na hora', 'de pagar'], ['estoque ao fechar', 'a compra'], ['sistema pequeno,', 'pouca leitura'], ['quando o JOIN', 'já resolve']], xis)}
+  ${nota(70, 1195, ['comece pelo JOIN;', 'separe a leitura quando a tela pedir'], 38, -1)}
+`));
+
+// 9. o código
+const C = { com: AMAR, str: '#F29C86', kw: '#9FD0E8', txt: CREME };
+const codigo = [
+  [['com', '// 1. escrita: cliente + outbox, na mesma transação']],
+  [['txt', 'cliente.Renomear('], ['str', '"Ana Souza"'], ['txt', ');']],
+  [['txt', 'db.Outbox.Add(']],
+  [['txt', '    '], ['kw', 'new'], ['txt', ' ClienteRenomeado(cliente.Id, cliente.Nome));']],
+  [['kw', 'await'], ['txt', ' db.SaveChangesAsync();']],
+  [],
+  [['com', '// 2. processo de fundo: atualiza a leitura']],
+  [['kw', 'await'], ['txt', ' resumos.UpdateManyAsync(']],
+  [['txt', '    r => r.ClienteId == e.ClienteId,']],
+  [['txt', '    Builders<PedidoResumo>.Update']],
+  [['txt', '        .Set(r => r.ClienteNome, e.NovoNome));']],
+  [],
+  [['com', '// 3. leitura: sem JOIN']],
+  [['kw', 'var'], ['txt', ' lista = '], ['kw', 'await'], ['txt', ' resumos']],
+  [['txt', '    .Find(r => r.ClienteId == id)']],
+  [['txt', '    .ToListAsync();']],
+];
+paginas.push(pagina(9, `
+  ${titulo(70, 175, ['NO CÓDIGO'], 140, 0)}
+  <rect x="${50 + 12}" y="${225 + 12}" width="980" height="800" rx="16" fill="${AMAR}"/>
+  <rect x="50" y="225" width="980" height="800" rx="16" fill="${INK}" filter="url(#rough)"/>
+  ${codigo.map((linha, i) => `<text x="90" y="${290 + i * 45}" class="mono" font-size="27" xml:space="preserve">` +
+    linha.map(([k, s]) => `<tspan fill="${C[k]}" font-weight="${k === 'kw' ? 800 : 500}">${esc(s)}</tspan>`).join('') + '</text>').join('')}
+  ${nota(70, 1110, 'escreve uma vez, lê pronto dez mil vezes', 42, -2)}
+  ${txt(70, 1205, 'e aí, você já separou leitura e escrita?', 'mao', 42, INK)}
+`));
+
+document.body.insertAdjacentHTML('beforeend', `
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.9 -0.35"/>
+    </filter>
+    <marker id="ah" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L9 6 L1 11" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+</svg>` + paginas.join(''));
+
+window.pronto = Promise.all(['40px Anton', '40px "Bowlby One"', '700 40px Kalam', '400 40px Kalam',
+  '500 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '800 40px "JetBrains Mono"']
+  .map((f) => document.fonts.load(f, 'ÁÃÇÉÍÓÚáãçéíóú→×'))).then(() => document.fonts.ready);
+</script>
+</body>
+</html>
