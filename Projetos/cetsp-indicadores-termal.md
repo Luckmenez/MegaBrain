@@ -353,6 +353,16 @@ dias, por outro lado, batem exatos.
   cadastro de datas atípicas (que só aceita o ano corrente) não quebrar em 2027. Fora da simulação, a chave impede a
   API de subir. A sessão e o JWT continuam com a hora de verdade.
 
+## Estudo do data warehouse (proposta, 13/12/2026)
+A CET quer o banco do Termal preparado para um data warehouse, ainda sem aprovação formal. A proposta: o banco do
+Termal vira o lado de leitura já em [[Modelo estrela (data warehouse)|modelo estrela]], com os schemas `staging`,
+`dw` e `app`, e tudo o que roda sozinho sai da API para um Worker. Detalhes e motivos em
+[[2026-12-13 Preparar o banco do Termal como data warehouse]].
+
+- Doc do estudo: https://claude.ai/artifact/SuYpqxxzvS2p3gfuCgyy7x
+- Board no Miro: https://miro.com/app/board/uXjVEDIjHx4=/ (1 arquitetura proposta, 2 uma execução do Worker,
+  3 modelo estrela, 4 exemplo CET x estrela, 5 arquitetura de hoje, 6 arquitetura prevista)
+
 ## Conceitos usados aqui
 - [[Arquitetura em camadas]]
 - [[Gateway]]: `ICetGateway` (login) e `IWazeApiGateway` (lentidão) no Dominio, implementados na Infra
@@ -362,12 +372,16 @@ dias, por outro lado, batem exatos.
 - [[async-await e CancellationToken]]
 - [[Records]]: DTOs da `Comunicacao`
 - [[Migrations]]
+- [[Modelo estrela (data warehouse)]]: estudo do DW; a `IndiceDeLentidao` já é longa (uma linha por horário)
 
 ## Decisões
 - [[2026-11-23 Copiar o domínio do Termal do framework]]
 - [[2026-11-24 Buscar os dias anteriores por uma fila no banco]]
+- [[2026-12-13 Preparar o banco do Termal como data warehouse]] (proposta, sem aprovação da CET)
 
 ## Próximos passos
+- [ ] Levar à CET as perguntas do estudo do DW: volume das `Fato_Wz*`, views ou API, CSV do histórico, script do
+  estudo, nível do Waze na `wzJams`, histórico dos critérios, suspensão de volta para a `Rodizio.Suspensao`.
 - [ ] Descobrir por que a CET falha em **09/12/2025** (o motivo agora fica em `UltimaFalha`).
 - [ ] Confirmar com a CET **desde quando a WazeApi tem dado** (`Termal:DiasAnteriores:PrimeiroDia`, hoje 2019-01-01).
 - [ ] **Carga inicial** do histórico desde 2019, sem depender de alguém abrir cada ano (algumas horas na fila).
