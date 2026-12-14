@@ -2,7 +2,7 @@
 tipo: padrao
 area: C#
 origem: claude
-revisado: true
+revisado: false
 criado: 2026-11-13
 ---
 # Padrões de C#
@@ -24,6 +24,7 @@ Esta nota é o **índice**: o conteúdo está nas notas de `Padrões/CSharp/`.
 | Criar ou mudar um endpoint / caso de uso | [[Projetos da solução]], [[Tratamento de erros]], [[Estilo de código]] |
 | Adicionar um pacote NuGet | [[Bibliotecas]] |
 | Escrever testes | [[Testes]] |
+| Publicar ou gerar o pacote de entrega (.NET com React) | [[Publicação de .NET com React]] |
 | Qualquer código C# | [[Estilo de código]] |
 
 ## Arquitetura

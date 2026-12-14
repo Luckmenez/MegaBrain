@@ -67,6 +67,7 @@ Links em cinza são notas que ainda não existem: a lista do que escrever depois
 ## Padrões
 O que eu escolho usar. A IA lê antes de implementar e só segue os itens marcados.
 - [[CSharp|C#]]
+- [[Publicação de .NET com React]]: um pacote só, com a API entregando o front
 
 ## Regras do vault
 - [[Revisar]]: tudo o que o Claude criou ou alterou e eu ainda não conferi
