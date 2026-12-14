@@ -316,3 +316,5 @@ O fluxo:
   "Visualização indisponível" para quem abre a tarefa. Não suba: deixe a legenda e o Lucas cola o print.
 - **Apagar anexo:** não existe operação para isso; anexo errado o Lucas apaga na tela.
 - O responsável padrão das subtarefas criadas não é o Lucas; não mude sem ele pedir.
+- **Editar a descrição** com `editJiraIssue` troca o responsável para o Lucas (visto em 30/11/2026 na
+  TERMAL-199 e na 202). Depois de editar, confira o responsável e avise o Lucas se mudou.
