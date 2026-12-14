@@ -86,9 +86,13 @@ Confira a explicação técnica slide a slide. **Pare aqui.**
    node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/carrossel.mjs "<pasta do post>/carrossel.html"
    ```
    Saem `carrossel-01.png`, `carrossel-02.png`... (uma por slide, para conferir) e `carrossel.pdf`
-   (para subir no LinkedIn).
+   (para subir no LinkedIn). Para conferir um ajuste sem refazer tudo, passe os números dos slides
+   (ex.: `... carrossel.html 2 5`): saem só essas fotos, sem o PDF.
 3. **Olhe todas as fotos** antes de mandar: texto quebrando ou vazando do card, algo saindo da página,
    slide com texto demais, numeração certa, e se a capa se entende sozinha (é a única que todo mundo vê).
+   Em slide desenhado em SVG, confira também: acento do título encostando na linha de cima, nota saindo
+   pela direita, `1` na letra de mão parecendo `l` (escreva por extenso) e ligaduras do JetBrains Mono
+   (`=>` vira `⇒`: desligue com `font-variant-ligatures: none`).
 4. Mande o PDF e as fotos (SendUserFile). **Pare aqui** e ajuste o que ele pedir.
 
 Depois siga a parada 4 do `SKILL.md`. No `post.md`, o roteiro é o dos slides.
@@ -102,7 +106,9 @@ Depois siga a parada 4 do `SKILL.md`. No `post.md`, o roteiro é o dos slides.
 - O último slide não repete a capa.
 
 **Técnico**
-- O script tira uma foto de cada `.slide` e monta o PDF com essas fotos. Assim o PDF fica igual ao
+- O script tira uma foto de cada `.slide` (um `<section>` do modelo ou um `<svg class="slide">` desenhado
+  à mão, como em `LinkedIn/posts/2026-12-07 read-model/carrossel.html`) e monta o PDF com essas fotos.
+  Se o HTML carrega fontes que só o SVG usa, exponha `window.pronto` (uma Promise) e o script espera por ela. Assim o PDF fica igual ao
   que foi conferido (fonte e efeito não mudam na impressão).
 - A numeração é automática: `<span class="num">` no rodapé (`data-pad="2"` vira `03/08`).
 - **Git**: `carrossel.html` vai para o vault. `carrossel.pdf` e os `png` ficam fora (são gerados de
