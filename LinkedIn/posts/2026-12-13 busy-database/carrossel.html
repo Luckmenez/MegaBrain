@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  Carrossel: Busy Database × Extraneous Fetching (estilo dark tech, 10 slides).
+  Feito a partir de Skills/criar-post-linkedin/ferramentas/modelo-carrossel.html.
+  Gerar fotos e PDF: node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/carrossel.mjs "<pasta do post>/carrossel.html"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel - Busy Database × Extraneous Fetching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #888; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+  .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-sizing: border-box; flex: none; }
+  pre { margin: 0; white-space: pre; font-variant-ligatures: none; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+
+  /* ===== DARK TECH ===== */
+  .dt { background: #0A0A0B; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; padding: 96px 80px;
+        background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+        background-size: 60px 60px; background-position: -1px -1px; }
+  .dt .tag { display: inline-block; font-family: 'JetBrains Mono'; font-size: 26px; color: #0A0A0B; background: #C6FF3D; padding: 8px 16px; }
+  .dt h1 { font-weight: 700; font-size: 104px; line-height: .98; letter-spacing: -.04em; margin: 56px 0 0; }
+  .dt .acc { color: #C6FF3D; }
+  .dt .lead { font-size: 44px; line-height: 1.25; color: #BDBDBD; margin-top: 56px; max-width: 900px; }
+  .dt .lead b { color: #FFF; font-weight: 500; }
+  .dt .term { position: absolute; left: 80px; right: 80px; bottom: 190px; font-family: 'JetBrains Mono'; font-size: 28px; color: #8A8A8A; border-top: 1px solid #333; padding-top: 24px; display: flex; justify-content: space-between; }
+  .dt .step { font-family: 'JetBrains Mono'; font-size: 28px; color: #C6FF3D; }
+  .dt h2 { font-weight: 700; font-size: 70px; line-height: 1.02; letter-spacing: -.03em; margin: 24px 0 24px; }
+  .dt h2.big { font-size: 84px; line-height: 1; }
+  .dt p { font-size: 34px; line-height: 1.35; color: #BDBDBD; margin: 0 0 44px; max-width: 900px; }
+  .dt p b { color: #FFF; font-weight: 500; }
+  .dt .win { border: 1px solid #2E2E2E; background: #121214; margin-bottom: 24px; }
+  .dt .win .bar { font-family: 'JetBrains Mono'; font-size: 22px; color: #777; padding: 12px 20px; border-bottom: 1px solid #2E2E2E; display: flex; justify-content: space-between; }
+  .dt .win pre { font-family: 'JetBrains Mono'; font-size: 28px; line-height: 1.6; padding: 22px 24px; color: #E6E6E6; }
+  .dt .win.bom { border-color: #C6FF3D; }
+  .dt .win.bom .bar { color: #C6FF3D; border-color: #3A4A12; }
+  .dt .dim { color: #6B6B6B; } .dt .kw { color: #C6FF3D; font-weight: 700; } .dt .bad { color: #FF5C7A; }
+  .dt.mid { display: flex; flex-direction: column; justify-content: center; padding-bottom: 170px; }
+  .dt.mid > * { flex: none; }
+  .dt .foot { padding: 0 80px 60px; font-family: 'JetBrains Mono'; font-size: 24px; color: #777; }
+  .dt .foot b { color: #F2F2F2; font-family: 'Space Grotesk'; font-size: 28px; font-weight: 700; }
+
+  /* eixo do dilema (slide 2) */
+  .dt .eixo { margin-top: 40px; }
+  .dt .eixo .ends { display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 26px; color: #8A8A8A; margin-bottom: 20px; }
+  .dt .eixo .linha { position: relative; height: 4px; background: #333; margin: 0 14px; }
+  .dt .eixo .pt { position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .dt .eixo .pt.ruim { background: #FF5C7A; }
+  .dt .eixo .pt.bom { background: #C6FF3D; box-shadow: 0 0 0 10px rgba(198,255,61,.15); }
+  .dt .eixo .rotulos { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 36px; font-size: 32px; line-height: 1.25; }
+  .dt .eixo .rotulos div:nth-child(2) { text-align: center; }
+  .dt .eixo .rotulos div:nth-child(3) { text-align: right; }
+  .dt .eixo .nome { font-family: 'JetBrains Mono'; font-size: 26px; font-weight: 700; display: block; margin-top: 8px; }
+
+  /* painel de sintoma (slides 3 e 5) */
+  .dt .sint { border: 1px solid #2E2E2E; background: #121214; padding: 28px 32px; margin-bottom: 44px; }
+  .dt .sint .lbl { font-family: 'JetBrains Mono'; font-size: 24px; color: #777; margin-bottom: 20px; }
+  .dt .sint .row { display: grid; grid-template-columns: 290px 1fr 250px; align-items: center; gap: 24px; font-size: 32px; margin-top: 18px; }
+  .dt .sint .barra { height: 22px; background: #222; }
+  .dt .sint .barra i { display: block; height: 100%; }
+  .dt .sint .val { font-family: 'JetBrains Mono'; font-size: 26px; font-weight: 700; text-align: right; }
+
+  /* sim/não (slide 7) */
+  .dt .resp { display: flex; flex-direction: column; gap: 24px; margin-top: 64px; }
+  .dt .resp div { display: flex; align-items: baseline; gap: 28px; font-size: 48px; font-weight: 700; border: 1px solid #2E2E2E; background: #121214; padding: 32px 36px; }
+  .dt .resp .k { font-family: 'JetBrains Mono'; font-size: 34px; width: 150px; white-space: nowrap; }
+  .dt .resp .s { border-color: #C6FF3D; }
+
+  /* tabela (slide 8) */
+  .dt .regra { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #2E2E2E; background: #121214; margin-bottom: 44px; }
+  .dt .regra div { padding: 24px 28px; font-size: 32px; line-height: 1.3; border-top: 1px solid #2A2A2A; }
+  .dt .regra div:nth-child(odd) { border-right: 1px solid #2A2A2A; }
+  .dt .regra .h { font-family: 'JetBrains Mono'; font-size: 26px; font-weight: 700; border-top: none; }
+
+  /* resumo (slide 9) */
+  .dt .lista { display: flex; flex-direction: column; gap: 40px; margin-top: 24px; }
+  .dt .lista div { display: grid; grid-template-columns: 90px 1fr; font-size: 40px; line-height: 1.3; }
+  .dt .lista .n { font-family: 'JetBrains Mono'; font-size: 30px; color: #C6FF3D; padding-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Capa -->
+<section class="slide dt">
+  <span class="tag">// 2 anti-patterns · SQL</span>
+  <h1>Seu banco<br>trabalha <span class="acc">demais</span>.<br>Ou de <span class="acc">menos</span>.</h1>
+  <div class="lead"><b>Busy Database</b> × <b>Extraneous Fetching</b>: os dois jeitos de errar onde processar os dados.</div>
+  <div class="term"><span>$ onde processar? <span class="acc">→ banco | app</span></span><span class="acc">arrasta →</span></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 2. O dilema -->
+<section class="slide dt mid">
+  <div class="step">// o dilema</div>
+  <h2>Onde processar<br>os dados?</h2>
+  <p>No banco ou na aplicação? Os dois extremos têm nome, e <b>os dois viram gargalo</b>.</p>
+  <div class="eixo">
+    <div class="ends"><span>banco faz tudo</span><span>app faz tudo</span></div>
+    <div class="linha">
+      <span class="pt ruim" style="left: 0%"></span>
+      <span class="pt bom" style="left: 50%"></span>
+      <span class="pt ruim" style="left: 100%"></span>
+    </div>
+    <div class="rotulos">
+      <div>banco sobrecarregado<span class="nome bad">Busy Database</span></div>
+      <div>cada um no seu papel<span class="nome acc">o ponto certo</span></div>
+      <div>app puxa tudo<span class="nome bad">Extraneous Fetching</span></div>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 3. Busy Database -->
+<section class="slide dt mid">
+  <div class="step">// extremo 1</div>
+  <h2>Busy Database</h2>
+  <p>O banco faz trabalho que <b>não é acesso a dados</b>: formatar, montar JSON, rodar loop.</p>
+  <div class="sint">
+    <div class="lbl">sintoma</div>
+    <div class="row"><span>CPU do banco</span><span class="barra"><i style="width: 94%; background: #FF5C7A"></i></span><span class="val bad">no limite</span></div>
+    <div class="row"><span>CPU da API</span><span class="barra"><i style="width: 18%; background: #6B6B6B"></i></span><span class="val dim">folgada</span></div>
+  </div>
+  <p>Escalar a API não resolve. E o banco é o componente <b>mais difícil e mais caro</b> de escalar.</p>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 4. Código do Busy Database -->
+<section class="slide dt mid">
+  <div class="step">// extremo 1 · na prática</div>
+  <h2>O banco formatando<br>a resposta</h2>
+  <p>Montar XML e formatar moeda é trabalho de apresentação.</p>
+  <div class="win"><div class="bar"><span>pedidos.sql</span><span class="bad">● formata no banco</span></div><pre><span class="dim">SELECT</span>
+  <span class="bad">'&lt;pedido id="'</span> + CAST(id AS varchar) + <span class="bad">'"&gt;'</span>
+  + <span class="bad">'&lt;total&gt;'</span> + <span class="bad">FORMAT</span>(total, 'C', 'pt-BR')
+  + <span class="bad">'&lt;/total&gt;&lt;/pedido&gt;'</span>
+<span class="dim">FROM</span> pedidos
+<span class="dim">WHERE</span> cliente_id = @clienteId;</pre></div>
+  <div class="win bom"><div class="bar"><span>pedidos.sql</span><span>● devolve dados crus</span></div><pre><span class="dim">SELECT</span> <span class="kw">id, total</span>
+<span class="dim">FROM</span> pedidos
+<span class="dim">WHERE</span> cliente_id = @clienteId;</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 5. Extraneous Fetching -->
+<section class="slide dt mid">
+  <div class="step">// extremo 2</div>
+  <h2>Extraneous Fetching</h2>
+  <p>A aplicação <b>busca dados demais</b> e filtra, soma ou pagina em memória.</p>
+  <div class="sint">
+    <div class="lbl">sintoma</div>
+    <div class="row"><span>Rede e memória</span><span class="barra"><i style="width: 90%; background: #FF5C7A"></i></span><span class="val bad">no alto</span></div>
+    <div class="row"><span>Linhas lidas</span><span class="barra"><i style="width: 100%; background: #FF5C7A"></i></span><span class="val bad">a tabela toda</span></div>
+  </div>
+  <p>Você troca CPU do banco por rede e memória. <b>E o banco continua lendo tudo.</b></p>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 6. Código do Extraneous Fetching -->
+<section class="slide dt mid">
+  <div class="step">// extremo 2 · na prática</div>
+  <h2>Um <span class="bad">.ToList()</span><br>no lugar errado</h2>
+  <p>Antes do <b>ToList()</b>, a consulta ainda vira SQL. Depois dele, tudo roda em memória.</p>
+  <div class="win"><div class="bar"><span>PedidoService.cs</span><span class="bad">● traz a tabela toda</span></div><pre><span class="dim">var</span> total = db.Pedidos
+    <span class="bad">.ToList()</span>
+    .Where(p =&gt; p.ClienteId == id)
+    .Sum(p =&gt; p.Total);</pre></div>
+  <div class="win bom"><div class="bar"><span>PedidoService.cs</span><span>● o banco filtra e soma</span></div><pre><span class="dim">var</span> total = db.Pedidos
+    <span class="kw">.Where</span>(p =&gt; p.ClienteId == id)
+    <span class="kw">.Sum</span>(p =&gt; p.Total);</pre></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 7. A pergunta certa -->
+<section class="slide dt mid">
+  <div class="step">// a pergunta certa</div>
+  <h2 class="big">Esse trabalho é uma operação sobre um <span class="acc">conjunto de dados</span>?</h2>
+  <div class="resp">
+    <div class="s"><span class="k acc">sim →</span><span>fica no banco</span></div>
+    <div><span class="k dim">não →</span><span>sai do banco</span></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 8. Regra prática -->
+<section class="slide dt mid">
+  <div class="step">// regra prática</div>
+  <h2>O que fica e<br>o que sai</h2>
+  <div class="regra">
+    <div class="h acc">fica no banco</div><div class="h bad">sai do banco</div>
+    <div>Filtros e joins</div><div>Formatar data, moeda e texto</div>
+    <div>Agregações (SUM, GROUP&nbsp;BY)</div><div>Montar JSON ou XML</div>
+    <div>Ordenação e paginação</div><div>Loops e cursores</div>
+    <div>Constraints e chaves</div><div>Regra de negócio complexa</div>
+  </div>
+  <p>O banco é ótimo com conjuntos. Para o resto, <b>é a CPU mais cara</b> que você tem.</p>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 9. Resumo -->
+<section class="slide dt mid">
+  <div class="step">// resumo para salvar</div>
+  <h2>Em três linhas</h2>
+  <div class="lista">
+    <div><span class="n">01</span><span><span class="acc">Busy Database</span>: o banco faz trabalho que não é de dados.</span></div>
+    <div><span class="n">02</span><span><span class="acc">Extraneous Fetching</span>: a aplicação puxa dados demais.</span></div>
+    <div><span class="n">03</span><span>Corrigir um sem olhar o outro só <b>move o gargalo</b>.</span></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<!-- 10. Fechamento -->
+<section class="slide dt mid">
+  <div class="step">// sua vez</div>
+  <h2 class="big">Qual dos dois você já encontrou <span class="acc">em produção</span>?</h2>
+  <p style="margin-top: 48px">Conta nos comentários. E salva para a próxima code review.</p>
+  <div class="term"><span>$ git blame <span class="acc">procedure_mais_pesada.sql</span></span><span></span></div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #sql #performance</span><span class="num" data-pad="2"></span></div>
+</section>
+
+<script>
+  // numera os slides de cada estilo: "01/10", "02/10"... (o estilo é a 2ª classe do slide)
+  const slides = [...document.querySelectorAll('.slide')];
+  const porEstilo = {};
+  for (const s of slides) (porEstilo[s.classList[1]] ??= []).push(s);
+  for (const grupo of Object.values(porEstilo)) {
+    grupo.forEach((s, i) => s.querySelectorAll('.num').forEach((n) => {
+      const pad = (v) => String(v).padStart(Number(n.dataset.pad ?? 1), '0');
+      n.textContent = `${pad(i + 1)}${n.dataset.sep ?? '/'}${pad(grupo.length)}`;
+    }));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<!--
+  Carrossel: Atomicidade — 4 cuidados com transações (estilo BENTO, 7 slides).
+  Feito a partir de Skills/criar-post-linkedin/ferramentas/modelo-carrossel.html.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel - Atomicidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #888; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+  .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-sizing: border-box; flex: none; }
+  pre { margin: 0; white-space: pre; font-variant-ligatures: none; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+
+  /* ===== BENTO ===== */
+  .bt { background: #F5F5F7; color: #1D1D1F; font-family: 'Plus Jakarta Sans', sans-serif; padding: 64px; }
+  .bt .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .bt .c { background: #FFF; border-radius: 40px; padding: 40px; box-sizing: border-box; overflow: hidden; }
+  .bt .c.dark { background: #1D1D1F; color: #F5F5F7; }
+  .bt .c.blue { background: #0A6CFF; color: #FFF; }
+  .bt .eyebrow { font-size: 25px; font-weight: 700; color: #0A6CFF; letter-spacing: .02em; text-transform: uppercase; }
+  .bt .dark .eyebrow { color: #6CA8FF; }
+  .bt h1 { font-weight: 800; font-size: 104px; line-height: .95; letter-spacing: -.04em; margin: 18px 0 0; }
+  .bt .dot { color: #0A6CFF; }
+  .bt .big { font-weight: 800; font-size: 60px; letter-spacing: -.03em; line-height: 1; }
+  .bt .small { font-size: 27px; line-height: 1.3; font-weight: 500; margin-top: 12px; }
+  .bt .dark .small { color: #A1A1A6; }
+  .bt .blue .small { color: #DCE9FF; }
+  .bt h2 { font-weight: 800; font-size: 58px; line-height: 1.02; letter-spacing: -.03em; margin: 14px 0 0; }
+  .bt p { font-size: 30px; line-height: 1.35; margin: 16px 0 0; color: #424245; }
+  .bt pre { font-family: 'JetBrains Mono'; font-size: 26px; line-height: 1.55; }
+  .bt .k { color: #6CA8FF; font-weight: 700; } .bt .bad { color: #FF6B5E; font-weight: 700; }
+  .bt .mut { color: #86868B; }
+  .bt .pill { display: inline-block; font-size: 23px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: #F5F5F7; color: #1D1D1F; }
+  .bt .dark .pill { background: #2C2C2E; color: #F5F5F7; }
+  .bt .pill.red { background: #FFE9E7; color: #C2271A; }
+  .bt .pill.ok  { background: #E6F4EA; color: #1E7B34; }
+  .bt .foot { padding: 0 72px 52px; font-size: 24px; font-weight: 600; color: #86868B; }
+  .bt .foot b { color: #1D1D1F; font-weight: 800; font-size: 28px; }
+
+  /* linhas de status (escritas soltas) */
+  .bt .wr { display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 30px; }
+  .bt .wr + .wr { margin-top: 26px; border-top: 1px solid #EDEDF0; padding-top: 26px; }
+  .bt .wr .st { font-size: 34px; font-weight: 800; }
+  .bt .st.ok { color: #1E7B34; } .bt .st.err { color: #FF3B30; }
+
+  /* fluxo */
+  .bt .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .bt .box { font-family: 'JetBrains Mono'; font-size: 24px; font-weight: 600; padding: 12px 18px; border-radius: 16px; background: #F5F5F7; }
+  .bt .box.hl { background: #0A6CFF; color: #FFF; }
+  .bt .arr { color: #0A6CFF; font-weight: 800; font-size: 24px; }
+
+  /* sequência numerada */
+  .bt .seq { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .bt .seq .step { display: flex; gap: 26px; }
+  .bt .seq .step + .step { margin-top: 38px; border-top: 1px solid #EDEDF0; padding-top: 38px; }
+  .bt .seq .sn { font-weight: 800; color: #0A6CFF; font-size: 30px; min-width: 42px; line-height: 1.5; }
+  .bt .seq .sl { font-size: 23px; font-weight: 700; color: #86868B; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 16px; }
+  .bt .seq .br { font-size: 31px; font-weight: 600; }
+  .bt .seq .br + .br { margin-top: 12px; }
+  .bt .seq .ok2 { color: #1E7B34; font-weight: 800; }
+  .bt .seq .er2 { color: #FF3B30; font-weight: 800; }
+
+  /* lista resumo */
+  .bt .row { display: flex; align-items: baseline; gap: 20px; font-size: 32px; font-weight: 600; }
+  .bt .row + .row { margin-top: 24px; border-top: 1px solid #EDEDF0; padding-top: 24px; }
+  .bt .row .n { font-weight: 800; color: #0A6CFF; min-width: 46px; }
+
+  @media print {
+    html, body { margin: 0; padding: 0; gap: 0; background: #F5F5F7; }
+    .slide { page-break-after: always; margin: 0; }
+    .slide:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:600px;">
+      <div class="eyebrow">PostgreSQL · Série ACID — 1 / 4</div>
+      <h1>atomicidade<span class="dot">.</span></h1>
+      <p style="font-size:40px; font-weight:600; color:#1D1D1F; margin-top:44px">O pedido foi salvo.<br>O estoque, <span style="color:#FF3B30">não</span>.</p>
+    </div>
+    <div class="c dark" style="height:360px;">
+      <span class="pill">o risco</span>
+      <div class="big" style="margin-top:40px">pela metade</div>
+      <div class="small">a operação entra só até onde deu tempo</div>
+    </div>
+    <div class="c blue" style="height:360px;">
+      <span class="pill">a regra</span>
+      <div class="big" style="margin-top:40px">tudo ou nada</div>
+      <div class="small">ou a operação inteira acontece, ou nada</div>
+    </div>
+    <div class="c" style="grid-column:1/3; height:96px; display:flex; align-items:center; justify-content:space-between; padding:0 40px;">
+      <span style="font-size:29px; font-weight:600">4 cuidados pra não perder dado</span>
+      <span style="font-size:30px; font-weight:800; color:#0A6CFF">arrasta →</span>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 2. O PROBLEMA -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:300px;">
+      <div class="eyebrow">O problema</div>
+      <h2>Três escritas soltas</h2>
+      <p>Cada comando roda por conta. Uma falha no meio e o banco fica pela metade.</p>
+    </div>
+    <div class="c" style="grid-column:1/3; height:470px; display:flex; flex-direction:column; justify-content:center;">
+      <div class="wr"><span>INSERT pedido</span><span class="st ok">✓</span></div>
+      <div class="wr"><span>INSERT pagamento</span><span class="st ok">✓</span></div>
+      <div class="wr"><span>UPDATE estoque</span><span class="st err">✗</span></div>
+    </div>
+    <div class="c dark" style="grid-column:1/3; height:280px;">
+      <span class="pill">resultado</span>
+      <p style="color:#F5F5F7; font-size:34px; margin-top:28px">Pedido gravado, pagamento perdido, estoque intacto. <span class="bad">Dado pela metade.</span></p>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 3. CUIDADO 01 — TRANSAÇÃO ÚNICA -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:300px;">
+      <div class="eyebrow">Cuidado 01</div>
+      <h2>Junte o que acontece junto</h2>
+      <p>Ou tudo passa, ou nada passa.</p>
+    </div>
+    <div class="c dark" style="grid-column:1/3; height:540px;">
+      <span class="pill">transação única</span>
+      <pre style="margin-top:28px"><span class="k">BEGIN</span>;
+  <span class="mut">INSERT INTO</span> pedidos (...);
+  <span class="mut">INSERT INTO</span> pagamentos (...);
+  <span class="mut">UPDATE</span> produtos
+    <span class="mut">SET</span> estoque = estoque - 1
+    <span class="mut">WHERE</span> id = $1;
+<span class="k">COMMIT</span>;</pre>
+    </div>
+    <div class="c blue" style="height:232px; padding:36px 40px;">
+      <div class="big" style="font-size:52px">1 commit</div>
+      <div class="small">3 escritas viram 1 operação</div>
+    </div>
+    <div class="c" style="height:232px; padding:36px 40px;">
+      <div class="big" style="font-size:52px; color:#0A6CFF">0 ou tudo</div>
+      <div class="small" style="color:#424245">nada fica pela metade</div>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 4. CUIDADO 02 — ROLLBACK DE VERDADE -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:320px;">
+      <div class="eyebrow">Cuidado 02</div>
+      <h2>Falhou no meio? Rollback</h2>
+      <p>Atomicidade só vale se o erro desfaz a transação inteira — não só o passo que quebrou.</p>
+    </div>
+    <div class="c" style="grid-column:1/3; height:420px;">
+      <span class="pill red">tudo ou nada, de verdade</span>
+      <pre style="margin-top:26px"><span class="mut">BEGIN</span>;
+  <span class="mut">INSERT</span> pedido;    <span style="color:#1E7B34">-- ✓</span>
+  <span class="mut">UPDATE</span> estoque;   <span class="bad">-- ✗ falhou</span>
+<span style="color:#0A6CFF; font-weight:700">ROLLBACK</span>;           <span class="mut">-- desfaz o pedido também</span></pre>
+    </div>
+    <div class="c dark" style="grid-column:1/3; height:300px;">
+      <span class="pill">a cilada</span>
+      <p style="color:#F5F5F7; font-size:34px; margin-top:28px"><span class="bad">catch</span> que engole a exceção e comita "o que deu". Isso quebra o tudo-ou-nada.</p>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 5. CUIDADO 03 — GATEWAY FORA -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:320px;">
+      <div class="eyebrow">Cuidado 03</div>
+      <h2>Gateway fica fora da transação</h2>
+      <p>Rollback não desfaz cobrança. Faça o banco primeiro, cobre depois.</p>
+    </div>
+    <div class="c" style="grid-column:1/3; height:730px;">
+      <div class="seq">
+        <div class="step">
+          <span class="sn">01</span>
+          <div style="flex:1">
+            <div class="sl">no banco · atômico</div>
+            <div class="flow">
+              <span class="box hl">BEGIN</span><span class="arr">→</span>
+              <span class="box">pedido</span><span class="arr">→</span>
+              <span class="box">estoque</span><span class="arr">→</span>
+              <span class="box hl">COMMIT</span>
+            </div>
+            <div style="font-size:26px; color:#86868B; margin-top:14px">o pedido entra como <b style="color:#1D1D1F; font-weight:700">pendente</b></div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn">02</span>
+          <div style="flex:1">
+            <div class="sl">fora da transação</div>
+            <div class="flow"><span class="box">gateway.cobrar()</span></div>
+            <div style="font-size:26px; color:#86868B; margin-top:14px">rollback não alcança uma cobrança externa</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn">03</span>
+          <div style="flex:1">
+            <div class="sl">resolve o pendente</div>
+            <div class="br"><span class="ok2">✓ aprovado</span> &nbsp;confirma o pedido</div>
+            <div class="br"><span class="er2">✗ recusado</span> &nbsp;cancela e estorna o estoque</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 6. CUIDADO 04 — DOIS BANCOS, OUTBOX -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:320px;">
+      <div class="eyebrow">Cuidado 04</div>
+      <h2>Dois bancos? Outbox</h2>
+      <p>Uma transação local não alcança outro banco. Grave o evento junto com o dado.</p>
+    </div>
+    <div class="c dark" style="grid-column:1/3; height:420px;">
+      <span class="pill">mesma transação</span>
+      <pre style="margin-top:28px"><span class="k">BEGIN</span>;
+  <span class="mut">INSERT INTO</span> pedidos (...);
+  <span class="mut">INSERT INTO</span> outbox (evento, payload);
+<span class="k">COMMIT</span>;</pre>
+    </div>
+    <div class="c blue" style="grid-column:1/3; height:290px;">
+      <span class="pill" style="background:rgba(255,255,255,.2); color:#FFF">worker em background</span>
+      <p style="color:#FFF; font-size:33px; margin-top:26px">Lê o outbox → publica → marca como processado. <span style="color:#DCE9FF">Precisa de idempotência no consumidor.</span></p>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 7. RESUMO -->
+<section class="slide bt">
+  <div class="grid">
+    <div class="c" style="grid-column:1/3; height:230px;">
+      <div class="eyebrow">Resumo</div>
+      <h2 style="font-size:72px">Quatro cuidados<span class="dot">.</span></h2>
+    </div>
+    <div class="c" style="grid-column:1/3; height:560px; display:flex; flex-direction:column; justify-content:center;">
+      <div class="row"><span class="n">01</span><span>Transação única pro que é junto</span></div>
+      <div class="row"><span class="n">02</span><span>Erro no meio? Rollback de tudo</span></div>
+      <div class="row"><span class="n">03</span><span>Gateway fora do BEGIN / COMMIT</span></div>
+      <div class="row"><span class="n">04</span><span>Bancos separados → Outbox</span></div>
+    </div>
+    <div class="c blue" style="grid-column:1/3; height:230px; display:flex; align-items:center;">
+      <div class="big" style="font-size:44px; color:#FFF; line-height:1.1">Onde você já encontrou<br>dado pela metade?</div>
+    </div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#acid #postgresql #backend</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const porEstilo = {};
+  for (const s of slides) (porEstilo[s.classList[1]] ??= []).push(s);
+  for (const grupo of Object.values(porEstilo)) {
+    grupo.forEach((s, i) => s.querySelectorAll('.num').forEach((n) => {
+      const pad = (v) => String(v).padStart(Number(n.dataset.pad ?? 1), '0');
+      n.textContent = `${pad(i + 1)}${n.dataset.sep ?? '/'}${pad(grupo.length)}`;
+    }));
+  }
+</script>
+</body>
+</html>
