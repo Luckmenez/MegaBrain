@@ -1,0 +1,322 @@
+<!doctype html>
+<!--
+  Carrossel: Consistência, o C do ACID (a planta e o fiscal). Estilo editorial suíço.
+  Gerar fotos e PDF:
+  node ~/.claude/megabrain/Skills/criar-post-linkedin/ferramentas/carrossel.mjs "<esta pasta>/carrossel.html"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel - Consistência (C do ACID)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,900&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #888; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+  .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-sizing: border-box; flex: none; }
+  pre { margin: 0; white-space: pre; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+
+  /* ===== EDITORIAL SUÍÇO ===== */
+  .sw { --r: #E2311D; background: #F1EFEA; color: #111; font-family: 'Archivo', sans-serif; padding: 0; }
+  .sw .cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 0 64px; column-gap: 24px; pointer-events: none; }
+  .sw .cols div { border-left: 1px solid rgba(0,0,0,.07); border-right: 1px solid rgba(0,0,0,.07); }
+  .sw .meta { position: absolute; top: 64px; left: 64px; right: 64px; display: flex; justify-content: space-between; font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border-top: 4px solid #111; padding-top: 16px; }
+  .sw .meta .r, .sw .r { color: var(--r); }
+  .sw .red { color: var(--r); font-weight: 700; }
+  .sw .foot { padding: 0 64px 56px; font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .sw .foot b { font-weight: 900; font-stretch: 75%; font-size: 32px; letter-spacing: 0; text-transform: none; }
+
+  /* capa */
+  .sw h1 { position: absolute; left: 56px; top: 640px; margin: 0; font-weight: 900; font-stretch: 62%; font-size: 250px; line-height: .82; letter-spacing: -.02em; text-transform: lowercase; }
+  .sw .dot { color: var(--r); }
+  .sw .lead { position: absolute; left: 64px; top: 200px; width: 520px; font-size: 46px; line-height: 1.15; font-weight: 600; }
+  .sw .side { position: absolute; right: 64px; bottom: 170px; width: 330px; font-size: 28px; line-height: 1.35; border-top: 2px solid #111; padding-top: 14px; }
+  .sw .side b { color: var(--r); }
+  .sw .acid { letter-spacing: .3em; }
+
+  /* miolo: conteúdo em fluxo, entre o topo e o rodapé */
+  .sw .wrap { position: absolute; top: 150px; left: 64px; right: 64px; bottom: 140px; display: flex; flex-direction: column; gap: 40px; }
+  .sw .bignum { position: absolute; right: 64px; top: 110px; font-weight: 900; font-stretch: 62%; font-size: 300px; line-height: 1; color: var(--r); }
+  .sw h2 { margin: 0; width: 690px; font-weight: 900; font-stretch: 72%; font-size: 84px; line-height: .95; text-transform: uppercase; }
+  .sw h2.full { width: auto; }
+  .sw p.t { width: 820px; font-size: 34px; line-height: 1.3; margin: 0; }
+  .sw p.t code, .sw .note code { font-family: 'JetBrains Mono'; font-size: .85em; font-weight: 700; font-variant-ligatures: none; }
+  .sw .blk .lbl { font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border-top: 2px solid #111; padding: 12px 0 16px; display: flex; justify-content: space-between; }
+  .sw .blk.rb .lbl { border-color: var(--r); color: var(--r); }
+  .sw .blk pre { font-family: 'JetBrains Mono'; font-size: 30px; line-height: 1.5; font-variant-ligatures: none; }
+  .sw .blk pre .c { color: #8a857c; }
+  .sw .blk pre b { color: var(--r); }
+  .sw .note { font-size: 32px; line-height: 1.3; border-left: 6px solid var(--r); padding-left: 22px; width: 760px; }
+  .sw .grow { flex: 1; }
+  .sw .stamp { display: inline-block; border: 6px solid var(--r); color: var(--r); font-weight: 900; font-stretch: 75%; font-size: 54px; line-height: 1; padding: 10px 24px 8px; transform: rotate(-7deg); text-transform: uppercase; letter-spacing: .04em; border-radius: 8px; }
+  .sw .try { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .sw .try pre { font-family: 'JetBrains Mono'; font-size: 30px; line-height: 1.45; font-variant-ligatures: none; }
+  .sw .try .lbl2 { font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #8a857c; margin-bottom: 8px; }
+  .sw .stamp.abs { position: absolute; }
+
+  /* tabela do slide 2 */
+  .sw table { border-collapse: collapse; width: 100%; font-size: 34px; }
+  .sw th { text-align: left; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; border-top: 4px solid #111; border-bottom: 2px solid #111; padding: 12px 0; }
+  .sw td { padding: 18px 0; border-bottom: 1px solid rgba(0,0,0,.25); font-family: 'JetBrains Mono'; font-size: 34px; }
+  .sw td.neg { color: var(--r); font-weight: 700; }
+
+  /* resumo */
+  .sw .row { display: grid; grid-template-columns: 300px 1fr; border-top: 2px solid #111; padding: 20px 0; font-size: 34px; line-height: 1.25; }
+  .sw .row .k { font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 34px; letter-spacing: .02em; }
+  .sw .row.rb { border-color: var(--r); }
+  .sw .row.rb .k { color: var(--r); }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span class="acid">A·<span class="r">C</span>·I·D</span><span class="r">Série ACID · o C</span></div>
+  <div class="lead">O banco só garante a regra que está <span class="red">na planta</span>.</div>
+  <!-- pedaço de planta com carimbo -->
+  <svg style="position:absolute; left:620px; top:170px; font-variant-ligatures:none" width="400" height="410" viewBox="0 -10 400 410" fill="none" stroke="#111" stroke-width="2">
+    <rect x="20" y="30" width="360" height="330"/>
+    <line x1="20" y1="190" x2="200" y2="190"/><line x1="200" y1="30" x2="200" y2="270"/>
+    <line x1="200" y1="270" x2="380" y2="270"/>
+    <path d="M200 120 A50 50 0 0 1 250 170" stroke-dasharray="4 4"/><line x1="200" y1="170" x2="250" y2="170" stroke-width="1"/>
+    <rect x="40" y="220" width="120" height="110" stroke-width="1" stroke-dasharray="6 5"/>
+    <!-- cotas -->
+    <line x1="20" y1="14" x2="110" y2="14" stroke-width="1"/><line x1="290" y1="14" x2="380" y2="14" stroke-width="1"/><line x1="20" y1="6" x2="20" y2="22" stroke-width="1"/><line x1="380" y1="6" x2="380" y2="22" stroke-width="1"/>
+    <text x="200" y="21" fill="#111" stroke="none" font-family="JetBrains Mono" font-size="22" text-anchor="middle">tabela Contas</text>
+    <text x="110" y="115" fill="#111" stroke="none" font-family="JetBrains Mono" font-size="26" text-anchor="middle">Numero</text>
+    <text x="110" y="145" fill="#8a857c" stroke="none" font-family="JetBrains Mono" font-size="22" text-anchor="middle">UNIQUE</text>
+    <text x="290" y="215" fill="#111" stroke="none" font-family="JetBrains Mono" font-size="26" text-anchor="middle">Saldo</text>
+    <text x="290" y="245" fill="#8a857c" stroke="none" font-family="JetBrains Mono" font-size="22" text-anchor="middle">CHECK &gt;= 0</text>
+  </svg>
+  <div class="stamp abs" style="left:700px; top:480px; background:#F1EFEA">Aprovado</div>
+  <h1>consis-<br>tência<span class="dot">.</span></h1>
+  <div class="side">Como declarar as regras no banco com EF Core, e qual regra ele <b>nunca</b> vai saber. arrasta →</div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 2. PROBLEMA -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>O problema</span><span class="r">Consistência</span></div>
+  <div class="wrap">
+    <h2 class="full">Saldo: <span class="r">−R$ 50</span>.<br>E ninguém deu erro.</h2>
+    <p class="t">A API devolveu 200. O banco gravou. A regra existia, mas só <span class="red">na cabeça do time</span>.</p>
+    <div class="grow"></div>
+    <table>
+      <tr><th>Numero</th><th>Titular</th><th style="text-align:right">Saldo</th></tr>
+      <tr><td>0041-2</td><td>Bruno</td><td style="text-align:right">1.200,00</td></tr>
+      <tr><td>0042-7</td><td>Ana</td><td class="neg" style="text-align:right">−50,00</td></tr>
+      <tr><td>0043-5</td><td>Carla</td><td style="text-align:right">310,00</td></tr>
+    </table>
+    <div style="display:flex; justify-content:flex-end"><span class="stamp" style="transform:rotate(4deg)">HTTP 200 OK</span></div>
+    <div class="grow"></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 3. O QUE O C GARANTE -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>A definição</span><span class="r">Consistência</span></div>
+  <div class="wrap">
+    <h2 class="full">De um estado válido para outro estado válido.</h2>
+    <p class="t">Se a transação quebra uma regra, <span class="red">nada é gravado</span>. Válido para quem? Para a planta.</p>
+    <svg width="952" height="380" viewBox="0 0 952 380" fill="none" stroke="#111" stroke-width="3" font-family="Archivo">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111" stroke="none"/></marker>
+      <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#E2311D" stroke="none"/></marker></defs>
+      <rect x="0" y="40" width="250" height="120"/>
+      <text x="125" y="95" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">ESTADO</text>
+      <text x="125" y="135" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">VÁLIDO</text>
+      <line x1="255" y1="100" x2="345" y2="100" marker-end="url(#ah)"/>
+      <rect x="350" y="40" width="250" height="120" fill="#111"/>
+      <text x="475" y="112" text-anchor="middle" fill="#F1EFEA" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">TRANSAÇÃO</text>
+      <line x1="605" y1="100" x2="695" y2="100" marker-end="url(#ah)"/>
+      <rect x="700" y="40" width="250" height="120"/>
+      <text x="825" y="95" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">ESTADO</text>
+      <text x="825" y="135" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">VÁLIDO</text>
+      <path d="M475 165 L475 250 L135 250 L135 172" stroke="#E2311D" stroke-dasharray="10 8" marker-end="url(#ahr)"/>
+      <text x="490" y="230" fill="#E2311D" stroke="none" font-size="30" font-weight="600">quebrou uma regra?</text>
+      <text x="155" y="300" fill="#E2311D" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">✕ ROLLBACK: VOLTA COMO ESTAVA</text>
+    </svg>
+    <div class="grow"></div>
+    <div class="row"><span class="k">Planta</span><span>o schema: as regras que você declarou</span></div>
+    <div class="row rb" style="margin-top:-40px"><span class="k">Fiscal</span><span>o banco: confere toda gravação contra a planta</span></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 4. ITEM 1: ÚNICO -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Planta · item 01</span><span class="r">Único</span></div>
+  <div class="bignum">01</div>
+  <div class="wrap">
+    <h2>Dois números de conta iguais?</h2>
+    <p class="t" style="width:640px">O índice único faz o banco recusar o segundo <code>Numero</code> repetido, mesmo que duas requisições cheguem juntas.</p>
+    <div class="grow"></div>
+    <div class="try"><div><div class="lbl2">Alguém tenta gravar</div><pre>INSERT INTO Contas (Numero)
+VALUES ('0042-7'); <span class="r">-- já existe</span></pre></div><span class="stamp">Não passa</span></div>
+    <div class="blk"><div class="lbl"><span>ContaConfiguration.cs</span><span>EF Core</span></div><pre>builder.HasIndex(c =&gt; c.Numero)
+       <b>.IsUnique()</b>;</pre></div>
+    <div class="blk rb"><div class="lbl"><span>O que vai para o banco</span><span>SQL</span></div><pre>CREATE <b>UNIQUE</b> INDEX IX_Contas_Numero
+    ON Contas (Numero);</pre></div>
+    
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 5. ITEM 2: CHECK -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Planta · item 02</span><span class="r">Check</span></div>
+  <div class="bignum">02</div>
+  <div class="wrap">
+    <h2>Saldo negativo?</h2>
+    <p class="t" style="width:640px">O <code>CHECK</code> é uma condição que toda linha precisa cumprir. Quebrou, o banco recusa a gravação.</p>
+    <div class="grow"></div>
+    <div class="try"><div><div class="lbl2">Alguém tenta gravar</div><pre>UPDATE Contas
+SET Saldo = <span class="r">-50</span>
+WHERE Numero = '0042-7';</pre></div><span class="stamp">Não passa</span></div>
+    <div class="blk"><div class="lbl"><span>ContaConfiguration.cs</span><span>EF Core 7+</span></div><pre>builder.ToTable(t =&gt; t.<b>HasCheckConstraint</b>(
+    "CK_Conta_Saldo", <b>"Saldo &gt;= 0"</b>));</pre></div>
+    <div class="note">Vale para <b>todo mundo</b> que grava: sua API, um script de correção, outro serviço.</div>
+    
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 6. ITEM 3: FK + OBRIGATÓRIO -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Planta · item 03</span><span class="r">Chave estrangeira</span></div>
+  <div class="bignum">03</div>
+  <div class="wrap">
+    <h2>Lançamento sem conta?</h2>
+    <p class="t" style="width:640px">Todo lançamento aponta para uma conta que existe. E a conta que tem lançamentos não pode ser apagada.</p>
+    <div class="grow"></div>
+    <div class="try"><div><div class="lbl2">Alguém tenta gravar</div><pre>INSERT INTO Lancamentos
+  (ContaId, Valor)
+VALUES (<span class="r">999</span>, 80); <span class="r">-- não existe</span></pre></div><span class="stamp">Não passa</span></div>
+    <div class="blk"><div class="lbl"><span>LancamentoConfiguration.cs</span><span>EF Core</span></div><pre>builder.HasOne(l =&gt; l.Conta).WithMany()
+       .HasForeignKey(l =&gt; l.ContaId)
+       <b>.IsRequired()</b>
+       <b>.OnDelete(DeleteBehavior.Restrict)</b>;</pre></div>
+    <div class="note"><code>IsRequired</code>: sem conta, não grava.<br><code>Restrict</code>: conta com lançamentos não some.</div>
+    
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 7. MIGRATION -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Registrar a planta</span><span class="r">Migration</span></div>
+  <div class="wrap">
+    <h2 class="full">Sem migration, o fiscal não sabe.</h2>
+    <p class="t">A configuração no C# é só o desenho. A regra passa a valer quando chega ao banco.</p>
+    <div class="grow"></div>
+    <svg width="952" height="170" viewBox="0 0 952 170" fill="none" stroke="#111" stroke-width="3" font-family="Archivo">
+      <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111" stroke="none"/></marker></defs>
+      <rect x="0" y="20" width="250" height="120" stroke-dasharray="10 8"/>
+      <text x="125" y="75" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">NO C#</text>
+      <text x="125" y="115" text-anchor="middle" fill="#8a857c" stroke="none" font-size="28">o desenho</text>
+      <line x1="255" y1="80" x2="345" y2="80" marker-end="url(#ah7)"/>
+      <rect x="350" y="20" width="250" height="120" fill="#E2311D" stroke="#E2311D"/>
+      <text x="475" y="92" text-anchor="middle" fill="#F1EFEA" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">MIGRATION</text>
+      <line x1="605" y1="80" x2="695" y2="80" marker-end="url(#ah7)"/>
+      <rect x="700" y="20" width="250" height="120"/>
+      <text x="825" y="75" text-anchor="middle" fill="#111" stroke="none" font-size="34" font-weight="900" style="font-stretch:75%">BANCO</text>
+      <text x="825" y="115" text-anchor="middle" fill="#8a857c" stroke="none" font-size="28">a regra vale</text>
+    </svg>
+    <div class="blk"><div class="lbl"><span>Terminal</span><span>dotnet-ef</span></div><pre><span class="c">$</span> dotnet ef migrations add <b>RegrasDaConta</b>
+<span class="c">$</span> dotnet ef database update</pre></div>
+    <div class="note">Já existe conta com saldo negativo? A migration <b>falha</b> ao criar o <code>CHECK</code>. Corrija os dados antes.</div>
+    <div class="grow"></div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 8. A VIRADA -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>O que a planta não tem</span><span class="r">Regra de negócio</span></div>
+  <!-- escada que dá na parede -->
+  <svg style="position:absolute; right:64px; top:150px" width="240" height="250" viewBox="0 0 240 250" fill="none" stroke="#111" stroke-width="3">
+    <path d="M10 240 L10 200 L50 200 L50 160 L90 160 L90 120 L130 120 L130 80 L170 80 L170 40"/>
+    <line x1="10" y1="240" x2="200" y2="240"/>
+    <line x1="200" y1="10" x2="200" y2="240" stroke-width="8"/>
+    <line x1="200" y1="30" x2="230" y2="10" stroke-width="1"/><line x1="200" y1="60" x2="230" y2="40" stroke-width="1"/><line x1="200" y1="90" x2="230" y2="70" stroke-width="1"/><line x1="200" y1="120" x2="230" y2="100" stroke-width="1"/>
+    <text x="182" y="30" fill="#E2311D" stroke="none" font-family="Archivo" font-size="40" font-weight="900" text-anchor="end">?</text>
+  </svg>
+  <div class="wrap">
+    <h2 style="width:640px">O fiscal aprovou. A escada dá na parede.</h2>
+    <p class="t">Debitar 100 e creditar 10 passa em todas as constraints. Essa regra fica <span class="red">no código</span>, dentro da entidade.</p>
+    <div class="blk"><div class="lbl"><span>Conta.cs</span><span>a regra mora aqui</span></div><pre>public decimal Saldo { get; <b>private set</b>; }
+
+public void Transferir(Conta destino, decimal valor)
+{
+    Debitar(valor);           <span class="c">// valida o saldo</span>
+    destino.Creditar(<b>valor</b>);  <span class="c">// o mesmo valor</span>
+}</pre></div>
+    <div class="note">E as duas contas vão no <b>mesmo</b> <code>SaveChangesAsync()</code>: uma transação só.</div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 9. QUANDO O FISCAL BARRA -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Quando o fiscal barra</span><span class="r">Rollback</span></div>
+  <div class="wrap">
+    <h2 class="full">Barrou? Nada foi gravado.</h2>
+    <p class="t">O <code>SaveChanges</code> roda numa transação: ou grava tudo, ou nada. Seu trabalho é transformar o erro numa resposta clara.</p>
+    <div class="grow"></div>
+    <div class="blk"><div class="lbl"><span>ContasController.cs</span><span>EF Core</span></div><pre>try
+{
+    await db.SaveChangesAsync();
+}
+catch (<b>DbUpdateException</b>)
+{
+    return <b>Conflict</b>("Número de conta já existe.");
+}</pre></div>
+    <div class="note">Em vez de um 500 genérico, o usuário recebe um <b>409</b> que explica o motivo.</div>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<!-- 10. RESUMO -->
+<section class="slide sw">
+  <div class="cols"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="meta"><span>Para salvar</span><span class="r">Resumo</span></div>
+  <div class="wrap">
+    <h2 class="full">O banco só garante o que você contou para ele.</h2>
+    <div>
+      <div class="row"><span class="k">Na planta</span><span>único, <code style="font-family:'JetBrains Mono';font-size:30px;font-weight:700">CHECK</code>, chave estrangeira, obrigatório</span></div>
+      <div class="row"><span class="k">Fora da planta</span><span>regras de negócio, dentro da entidade</span></div>
+      <div class="row rb"><span class="k">Juntos</span><span>numa transação só</span></div>
+    </div>
+    <div class="note" style="border-color:#111">Não confunda com o C do teorema CAP, nem com consistência eventual. São outros sentidos da palavra.</div>
+    <div class="grow"></div>
+    <p class="t" style="font-size:44px; font-weight:900; font-stretch:75%; line-height:1.1; width:auto">Qual regra do seu sistema <span class="r">só existe no código</span>?</p>
+    <p class="t" style="font-size:32px">Próximo: e se duas transações rodarem ao mesmo tempo? Isso é o <span class="red">I, de isolamento</span>.</p>
+  </div>
+  <div class="foot"><b>Lucas Menezes</b><span>#dotnet #efcore #sql</span><span class="num" data-pad="2" data-sep=" / "></span></div>
+</section>
+
+<script>
+  window.pronto = document.fonts.ready;
+  const slides = [...document.querySelectorAll('.slide')];
+  const porEstilo = {};
+  for (const s of slides) (porEstilo[s.classList[1]] ??= []).push(s);
+  for (const grupo of Object.values(porEstilo)) {
+    grupo.forEach((s, i) => s.querySelectorAll('.num').forEach((n) => {
+      const pad = (v) => String(v).padStart(Number(n.dataset.pad ?? 1), '0');
+      n.textContent = `${pad(i + 1)}${n.dataset.sep ?? '/'}${pad(grupo.length)}`;
+    }));
+  }
+</script>
+</body>
+</html>

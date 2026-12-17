@@ -33,6 +33,7 @@ o mesmo **estilo** do último post do mesmo formato. Cada formato tem os seus es
 | 2026-12-10 | [[LinkedIn/posts/2026-12-10 rag/post\|RAG]] (autoria: Keylla, caso único) | animação | prova com consulta (fichário e fichas na mesa) | caderno | diagonal sem × com + folha de prompt | azul-caneta + marca-texto verde-limão | rascunho |
 | 2026-12-13 | [[LinkedIn/posts/2026-12-13 busy-database/post\|Busy Database × Extraneous Fetching]] | carrossel (10 slides) | sem metáfora (eixo banco ↔ aplicação) | dark tech | capa + eixo dos 2 extremos + definição/sintoma e código de cada + pergunta + tabela + resumo + pergunta | verde-limão + vermelho de erro | pronto |
 | 2026-12-15 | [[LinkedIn/posts/2026-12-15 atomicidade/post\|Atomicidade (série ACID)]] | carrossel (7 slides) | sem metáfora (cards) | bento | capa + problema + 4 cuidados + resumo com pergunta | azul + vermelho de erro | rascunho |
+| 2026-12-17 | [[LinkedIn/posts/2026-12-17 consistencia/post\|Consistência (C do ACID)]] | carrossel (10 slides) | a planta da obra e o fiscal (schema × banco) | editorial suíço | capa + problema + definição + 3 itens da planta com código + migration + regra no código + rollback + resumo | vermelho `#E2311D` + carimbo | pronto |
 
 ## Ideias de tema
 - async/await: o garçom que atende outras mesas enquanto a cozinha prepara
